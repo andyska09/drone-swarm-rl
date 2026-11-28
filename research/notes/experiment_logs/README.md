@@ -32,8 +32,10 @@ user edits it:
   against a pilot. It holds no table of values, and it names no other experiment.
 - The **Test** line names what changes between the runs, and how many values each thing
   takes. It does not list the values, because the rows of the results table show them.
-- The exact configs live in the batch script, or in the command on the **Runs** line for a
-  single run. The file points to them.
+- The exact configs live in the batch script. The file points to it.
+- An experiment that one command can run, and that is not a sweep of values, has no batch
+  script. Its **Runs** line lists the command in a code block, as in
+  `chase_3v1_pool/00_pool_1v1.md`.
 - Each config trains into `--out runs/<name>/<label>`, one run per seed. The label names
   the values that differ from the base.
 - A batch script on RCI holds 40 jobs at most.
