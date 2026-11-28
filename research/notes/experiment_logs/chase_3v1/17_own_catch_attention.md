@@ -16,3 +16,12 @@ python3 tools/rci/submit.py --walltime 2:00:00 --seeds 0 1 -- \
     --set-env team_catch=false \
     --out runs/17_own_catch_attention/net_attention
 ```
+
+## Results
+
+| config | net | `team_catch` | `caught_e` | `time_limit` | `coll_pp` |
+|---|---|---|---|---|---|
+| `apf_3v1_weak_v4_a7` of `12_weak_pursuer` | MLP | true | 0.148 | 0.676 | 0.173 |
+| `apf_3v1_weak_v4_a7` of `14_attention_presets` | attention | true | 0.105 | 0.806 | 0.089 |
+| `team_catch_false` of `16_own_catch` | MLP | false | 0.663 | 0.099 | 0.238 |
+| `net_attention` | attention | false | 0.457 | 0.371 | 0.171 |
