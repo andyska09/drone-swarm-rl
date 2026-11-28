@@ -21,7 +21,7 @@ The attention net beside the MLP, as the mean of the two seeds. The MLP columns 
 ## Other Notes
 
 | config| the MLP row is in |
-|---|---|---|---|---|---|
+|---|---|
 | `apf_3v1` | `11_ent_easy` |
 | `apf_x8_free_3v1` | `09_apf_x8_free_ent` |
 | `apf_3v1_weak` |  `12_weak_pursuer` |
