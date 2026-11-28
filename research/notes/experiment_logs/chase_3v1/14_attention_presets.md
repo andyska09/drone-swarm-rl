@@ -10,13 +10,13 @@
 
 The attention net beside the MLP, as the mean of the two seeds. The MLP columns are from `11_ent_easy`, `12_weak_pursuer` and `09_apf_x8_free_ent`:
 
-| config | steps | `caught_e` MLP | `caught_e` attention | `coll_pp` MLP | `coll_pp` attention | `death_rate_p` MLP | `death_rate_p` attention | `time_to_catch` MLP | `time_to_catch` attention |
-|---|---|---|---|---|---|---|---|---|---|
-| `apf_3v1` | 5e8 | 0.953 | 0.968 | 0.045 | 0.028 | 0.031 | 0.020 | 2.580 | 2.614 |
-| `apf_3v1_weak` | 5e8 | 0.748 | 0.806 | 0.144 | 0.047 | 0.096 | 0.032 | 5.155 | 4.971 |
-| `apf_x8_free_3v1` | 5e8 | 0.706 | 0.552 | 0.136 | 0.085 | 0.094 | 0.060 | 4.815 | 5.293 |
-| `apf_3v1_weak_v4_a7` | 5e8 | 0.148 | 0.105 | 0.173 | 0.089 | 0.116 | 0.059 | 6.669 | 6.484 |
-| `apf_3v1_weak_v4_a7` | 2e9 | no run | 0.323 | no run | 0.085 | no run | 0.059 | no run | 6.618 |
+| config | steps | `caught_e` MLP | `caught_e` attention | `coll_pp` MLP | `coll_pp` attention | `time_limit` MLP | `time_limit` attention | `death_rate_p` MLP | `death_rate_p` attention | `time_to_catch` MLP | `time_to_catch` attention |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `apf_3v1` | 5e8 | 0.953 | 0.968 | 0.045 | 0.028 | 0.000 | 0.000 | 0.031 | 0.020 | 2.580 | 2.614 |
+| `apf_3v1_weak` | 5e8 | 0.748 | 0.806 | 0.144 | 0.047 | 0.106 | 0.145 | 0.096 | 0.032 | 5.155 | 4.971 |
+| `apf_x8_free_3v1` | 5e8 | 0.706 | 0.552 | 0.136 | 0.085 | 0.071 | 0.201 | 0.094 | 0.060 | 4.815 | 5.293 |
+| `apf_3v1_weak_v4_a7` | 5e8 | 0.148 | 0.105 | 0.173 | 0.089 | 0.676 | 0.806 | 0.116 | 0.059 | 6.669 | 6.484 |
+| `apf_3v1_weak_v4_a7` | 2e9 | no run | 0.323 | no run | 0.085 | no run | 0.585 | no run | 0.059 | no run | 6.618 |
 
 ## Other Notes
 
