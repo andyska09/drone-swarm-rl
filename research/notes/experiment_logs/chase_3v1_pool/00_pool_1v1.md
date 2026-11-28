@@ -17,7 +17,9 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 -- \
 
 ## Results
 
-| seed | `caught_e` | `death_rate_e` | evader lives |
-|---|---|---|---|
-| 0 | 0.186 | 0.584 | 0.229 |
-| 1 | 0.078 | 0.051 | 0.871 |
+| pursuer | evader | `caught_e` seed 0 | `caught_e` seed 1 | `crash_e` seed 0 | `crash_e` seed 1 | `OOB_e` seed 0 | `OOB_e` seed 1 |
+|---|---|---|---|---|---|---|---|
+| `pursuer_13` | `paths` | 0.999 | 1.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `pursuer_13` | `evader_12` | 0.701 | 0.268 | 0.023 | 0.008 | 0.048 | 0.144 |
+| `pursuer_13` | `evader_13` | 0.195 | 0.087 | 0.020 | 0.005 | 0.561 | 0.043 |
+| `frpn` | `evader_13` | 0.001 | 0.001 | 0.004 | 0.025 | 0.145 | 0.169 |
