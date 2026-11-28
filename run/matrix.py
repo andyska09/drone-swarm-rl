@@ -83,23 +83,26 @@ def main():
     }
 
     matches = pool.matches(cfg, env, env_params, args.episodes)
+    parts = (*env.WINS["pursuer"], env.DRAW)
 
-    def win_rate(pursuer, evader):
+    def ends(pursuer, evader):
         seated = (("pursuer", pursuer), ("evader", evader))
         pilots = {side: name if name in env.PILOTS else None for side, name in seated}
         weights = {side: nets[side, name] for side, name in seated if (side, name) in nets}
-        return matches("pursuer", pilots, weights)
+        return matches(pilots, weights)
 
-    rates = []
+    rows, rates = [], []
     for pursuer in pursuers:
-        rates.append([win_rate(pursuer, evader) for evader in evaders])
+        played = [ends(pursuer, evader) for evader in evaders]
+        rows += [[pursuer, evader, *(float(end[k].mean()) for k in parts)] for evader, end in zip(evaders, played)]
+        rates.append([pool.won(env, "pursuer", end) for end in played])
         print(f"{pursuer:>12}  " + " ".join(f"{r:.2f}" for r in rates[-1]), flush=True)
     rates = np.array(rates)
 
     with (run / "matrix.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["pursuer", *evaders])
-        writer.writerows([name, *row] for name, row in zip(pursuers, rates))
+        writer.writerow(["pursuer", "evader", *parts])
+        writer.writerows(rows)
     draw(rates, pursuers, evaders, run / "matrix.png")
     print(f"wrote {run / 'matrix.csv'} and {run / 'matrix.png'}")
 

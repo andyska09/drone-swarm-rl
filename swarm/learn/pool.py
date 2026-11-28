@@ -43,23 +43,26 @@ def with_std(t, std):
     return t.replace(params={**t.params, "actor": {**actor, "params": weights}})
 
 
-def match(cfg, env, env_params, pilots, role, episodes):
+def match(cfg, env, env_params, pilots, episodes):
     slices = envs.role_slices(env_params.roles)
     keys = jax.random.split(jax.random.PRNGKey(evaluate.EVAL_SEED), episodes)
     fixed = {r: env.PILOTS[s](env_params, slices[r]) for r, s in pilots.items() if s}
     nets = {r: slices[r] for r, s in pilots.items() if not s}
 
-    def win_rate(weights):
+    def fly(weights):
         act, start = seats.combine(seats.net_policy(cfg, env, weights, nets), fixed, slices)
 
         def one(key):
             _, _, _, reward, info, live = evaluate.rollout(key, env, env_params, act, start)
-            end = evaluate.summarize(reward, info, live, slices)
-            return sum(end[k] for k in env.WINS[role]) + 0.5 * end[env.DRAW]
+            return evaluate.summarize(reward, info, live, slices)
 
-        return jax.vmap(one)(keys).mean()
+        return jax.vmap(one)(keys)
 
-    return jax.jit(win_rate)
+    return jax.jit(fly)
+
+
+def won(env, role, ends):
+    return float((sum(ends[k] for k in env.WINS[role]) + 0.5 * ends[env.DRAW]).mean())
 
 
 def check(cfg, env_params):
@@ -72,21 +75,21 @@ def check(cfg, env_params):
 def matches(cfg, env, env_params, episodes):
     compiled = {}
 
-    def win_rate(role, pilots, weights):
-        named = (role, tuple(sorted(pilots.items())))
+    def ends(pilots, weights):
+        named = tuple(sorted(pilots.items()))
         if named not in compiled:
-            compiled[named] = match(cfg, env, env_params, pilots, role, episodes)
-        return float(compiled[named](weights))
+            compiled[named] = match(cfg, env, env_params, pilots, episodes)
+        return compiled[named](weights)
 
-    return win_rate
+    return ends
 
 
 def scorer(cfg, env, env_params):
-    win_rate = matches(cfg, env, env_params, HEDGE_EPISODES)
+    ends = matches(cfg, env, env_params, HEDGE_EPISODES)
 
     def score(side, member, weights):
         pilots = {side: None, RIVAL[side]: member if member in env.PILOTS else None}
-        return win_rate(side, pilots, weights)
+        return won(env, side, ends(pilots, weights))
 
     return score
 

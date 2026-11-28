@@ -311,4 +311,5 @@ $$
 
 After a pool run, every pursuer plays every evader: FRPN, the cascade and the pursuer
 pool, against paths, APF, the cascade and the evader pool. Each pair flies 1024 episodes,
-as in eval. A cell holds the pursuer's win rate.
+as in eval. The matrix keeps four shares for each pair: `caught_e`, `crash_e`, `OOB_e`
+and `fail_pe`. Its graph shows the pursuer's win rate in each cell.
