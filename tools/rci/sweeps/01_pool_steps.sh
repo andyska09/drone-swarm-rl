@@ -18,4 +18,3 @@ run() {
 }
 
 run steps1.4e9 3v1 1.4e9 1:30:00
-run 1v1 default 1.4e9 1:00:00
