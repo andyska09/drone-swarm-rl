@@ -7,8 +7,8 @@ experiment is one question and the runs that answer it. `run/sweep.py` and
 The name is a number and some words, `02_lr_ent`. The same name marks the runs,
 `runs/<name>/`, and the batch script, `tools/rci/sweeps/<name>.sh`.
 
-A file holds the design, the tables, and short lines that say what a table measures. What
-we do next goes into the question of the next experiment.
+A file holds the design and one table of results. What we do next goes into the question
+of the next experiment.
 
 Write every file in the
 [simple-english](../../../.claude/output-styles/simple-english.md) output style.
@@ -22,10 +22,16 @@ user edits it:
 # 02_lr_ent
 
 **Question:** Which `lr` and `ent_coef` give the highest catch in `paths_3v1`?
-**Differs from** `01_base_seeds`: `lr` 2.5e-4, 5e-4, 1e-3, 2e-3 × `ent_coef` 0.001, 0.003, 0.01, 0.03. Seeds 0 and 1.
+**Setup:** `chase`, preset `paths_3v1`: three pursuers learn to catch one evader, and the evader flies along fixed paths.
+**Test:** `lr` and `ent_coef`, four values each. Seeds 0 and 1.
 **Runs:** RCI, `tools/rci/sweeps/02_lr_ent.sh`, 32 jobs.
 ```
 
+- The **Setup** line is one sentence in plain words. It names the task and the preset, and
+  it says what the game is: who flies against whom, and who learns, in a pool run or
+  against a pilot. It holds no table of values, and it names no other experiment.
+- The **Test** line names what changes between the runs, and how many values each thing
+  takes. It does not list the values, because the rows of the results table show them.
 - The exact configs live in the batch script, or in the command on the **Runs** line for a
   single run. The file points to them.
 - Each config trains into `--out runs/<name>/<label>`, one run per seed. The label names
@@ -37,15 +43,12 @@ push is the approval.
 
 ## The results
 
-Under `## Results`, after the run:
+Under `## Results`, after the run: one table, with no text around it.
 
-1. The table that `python run/sweep.py runs/<name>` prints, as it is.
-2. At most 3 lines, and only for what the table does not show: what a row or a column
-   measures, or where its numbers come from. No line repeats a number or a comparison
-   that the reader can read from the table.
-
-An analysis that the user asks for adds one table, under one line that says what it
-measures. Every table in a file is one that the design or the user asked for.
+- The table answers the question of the experiment.
+- Before the run, the user and the agent agree in the chat what the table holds. No
+  script fixes the table, and no file holds its plan.
+- After the run, the agent builds the table.
 
 ## The old logs
 
