@@ -14,3 +14,10 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 -- \
     --set-env team_catch=false \
     --out runs/18_own_catch_apf/team_catch_false
 ```
+
+## Results
+
+| config | `caught_e` | `time_limit` | `coll_pp` | `time_to_catch` |
+|---|---|---|---|---|
+| `apf_3v1` of `11_ent_easy` | 0.953 | 0.000 | 0.045 | 2.580 |
+| `team_catch_false` | 0.889 | 0.000 | 0.111 | 1.592 |
