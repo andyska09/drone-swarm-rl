@@ -23,6 +23,9 @@ PILOTS                  {name: pilot}, the hand-written pilots. pilot(params,
                         the drones of `rows`. A preset's `piloted` can name one
                         to fly a role in training
 PROGRESS                the metrics the trainer prints in its progress line
+WINS, DRAW              only for pool training: WINS is {role: the outcomes
+                        that the role wins}, and DRAW is the outcome that is
+                        half a win for each role
 SWARM                   only for the attention networks: the role with a free
                         number of drones. Its drones go through the attention
 scenery(state, params)  only for what the viewer must draw: walls,
@@ -43,12 +46,11 @@ curriculum(params, metrics)
 
 The trainer owns the step limit: it ends an episode after `max_steps` steps. A deadline
 that is a rule of the task, like avoidance's 10 s `timeout`, belongs in `step`.
-`info` carries three flags per drone and two metric dicts:
+`info` carries two flags per drone and two metric dicts:
 
 ```
-alive      (n,) the drone has not died
-flying     (n,) the drone still takes part: alive, and not at its goal in a task
-           where a drone leaves at its goal. Only these drones train
+flying     (n,) the drone still takes part: it has not died, and it is not at its
+           goal in a task where a drone leaves at its goal. Only these drones train
 bootstrap  (n,) when `done`, the critic estimates what the drone would still get.
            False makes the end terminal for the drone
 end        read at the step the episode ends — a catch, a crash, a final distance.

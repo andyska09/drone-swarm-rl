@@ -16,10 +16,6 @@ BLOCKS = 64
 SEEDS = {"pursuer": "frpn", "evader": "paths"}
 SIDES = ("evader", "pursuer")
 RIVAL = {"pursuer": "evader", "evader": "pursuer"}
-WINS = {
-    "pursuer": ("caught_e", "crash_e", "OOB_e"),
-    "evader": ("time_limit", "crash_p", "OOB_p", "coll_pp"),
-}
 
 
 def hedge(win_rates):
@@ -59,7 +55,7 @@ def match(cfg, env, env_params, pilots, role, episodes):
         def one(key):
             _, _, _, reward, info, live = evaluate.rollout(key, env, env_params, act, start)
             end = evaluate.summarize(reward, info, live, slices)
-            return sum(end[k] for k in WINS[role]) + 0.5 * end["fail_pe"]
+            return sum(end[k] for k in env.WINS[role]) + 0.5 * end[env.DRAW]
 
         return jax.vmap(one)(keys).mean()
 

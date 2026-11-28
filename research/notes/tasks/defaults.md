@@ -176,7 +176,6 @@ the critic gives each drone its own value.
 |---|---|
 | `ep_length` | the number of steps in the episode |
 | `return` | the sum of the rewards of a drone, mean over the drones of a role |
-| `death_rate` | the share of the drones of a role that are dead at the end |
 | `time_limit` | 1 if the episode ended by truncation after $T$ steps, else 0 |
 
 - With more than one role, a per-drone metric has one column for each role, named by

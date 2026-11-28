@@ -109,8 +109,8 @@ def test_one_catch_pays_every_pursuer():
 
 def test_a_net_on_another_pursuer_kills_both():
     x = [[0.3, 0.4, 7.1], [0.0, 0.0, 8.0], [6.0, 0.0, 8.0], [-6.0, 0.0, 8.0]]
-    _, _, _, done, info = chase_step(x)
-    assert list(info["alive"]) == [False, False, True, True]
+    _, state, _, done, info = chase_step(x)
+    assert list(state.alive) == [False, False, True, True]
     assert bool(done) and bool(info["end"]["coll_pp"])
 
 

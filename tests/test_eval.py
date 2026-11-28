@@ -12,8 +12,6 @@ from swarm import envs
 from swarm.envs import avoidance, chase
 from swarm.learn import config, evaluate, runner
 
-OUTCOMES = ("caught_e", "fail_pe", "crash_p", "OOB_p", "coll_pp", "crash_e", "OOB_e", "time_limit")
-
 
 def fixed_match(seats, params=chase.PRESETS["default"], episodes=64):
     env = chase
@@ -88,7 +86,7 @@ def test_a_dead_episode_stops_counting(tmp_path):
     out, _ = evaluate.evaluate(path, episodes=64)
 
     episodes = np.load(out / "episodes.npz")
-    died = episodes["death_rate"] > 0.0
+    died = episodes["time_limit"] == 0.0
     assert died.any(), "an untrained policy never crashed"
     assert np.all(episodes["ep_length"][died] < 700), "a crashed episode ran the full length"
 
@@ -97,7 +95,8 @@ def test_a_dead_episode_stops_counting(tmp_path):
 def test_every_episode_has_exactly_one_outcome(pursuers):
     params = chase.EnvParams(roles=("pursuer",) * pursuers + ("evader",))
     per = fixed_match({"pursuer": "frpn", "evader": "apf"}, params)
-    total = sum(np.asarray(per[k]) for k in OUTCOMES)
+    outcomes = (*chase.WINS["pursuer"], *chase.WINS["evader"], chase.DRAW)
+    total = sum(np.asarray(per[k]) for k in outcomes)
     assert np.allclose(total, 1.0), f"outcomes sum to {sorted(set(total.round(3)))}"
 
 

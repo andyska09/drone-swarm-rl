@@ -6,7 +6,7 @@ from swarm.envs import Obs, core
 from swarm.sim import control, dynamics
 
 NUM_ACTIONS = 4
-PROGRESS = ("ep_length", "death_rate")
+PROGRESS = ("ep_length",)
 
 
 @flax.struct.dataclass

@@ -8,7 +8,7 @@ from swarm.envs import Obs, core, role_slices
 from swarm.sim import control, dynamics, guidance
 
 NUM_ACTIONS = 4
-PROGRESS = ("ep_length", "death_rate", "caught_e", "coll_pp")
+PROGRESS = ("ep_length", "caught_e", "coll_pp")
 PATHS = ("hover", "circle", "figure8")
 SWARM = "pursuer"
 
@@ -213,6 +213,21 @@ def reset(key, params):
     return get_obs(state, params), state
 
 
+WINS = {
+    "pursuer": ("caught_e", "crash_e", "OOB_e"),
+    "evader": ("time_limit", "crash_p", "OOB_p", "coll_pp"),
+}
+DRAW = "fail_pe"
+
+
+def first_that_holds(conditions):
+    outcome, taken = {}, jnp.bool_(False)
+    for name, holds in conditions.items():
+        outcome[name] = holds & ~taken
+        taken = taken | holds
+    return outcome
+
+
 def step(key, state, action, params):
     del key
     pursuers, evader = _sides(params)
@@ -237,22 +252,24 @@ def step(key, state, action, params):
 
     crash = fail & crashed(drone, params)
     oob = fail & ~crash
-    crash_p, oob_p = jnp.any(crash[pursuers]), jnp.any(oob[pursuers])
-    fail_p, fail_e = crash_p | oob_p | jnp.any(collide), fail[evader]
+    outcome = first_that_holds(
+        {
+            "caught_e": caught,
+            "fail_pe": fail[evader] & jnp.any(died[pursuers]),
+            "crash_p": jnp.any(crash[pursuers]),
+            "OOB_p": jnp.any(oob[pursuers]),
+            "coll_pp": jnp.any(collide),
+            "crash_e": crash[evader],
+            "OOB_e": oob[evader],
+        }
+    )
 
     on_net = net_frame(drone, params)[:, evader, 1:]
     info = {
-        "alive": alive,
         "flying": alive,
         "bootstrap": jnp.full(params.n_drones, ~caught),
         "end": {
-            "caught_e": caught,
-            "fail_pe": fail_p & fail_e,
-            "crash_p": crash_p & ~fail_e,
-            "OOB_p": oob_p & ~crash_p & ~fail_e,
-            "coll_pp": fail_p & ~crash_p & ~oob_p & ~fail_e,
-            "crash_e": crash[evader] & ~fail_p,
-            "OOB_e": oob[evader] & ~fail_p,
+            **outcome,
             "time_to_catch": jnp.where(caught, new_state.time * params.policy_dt, jnp.nan),
             "catch_offset": jnp.where(caught & (not params.body_catch), jnp.min(core.norm(on_net)), jnp.nan),
         },

@@ -19,7 +19,7 @@ def rollout(env, params, key, actions):
 
     def body(state, action):
         obs, state, reward, done, info = env.step(key, state, action, params)
-        return state, (obs, reward, done, info["alive"], info["flying"])
+        return state, (obs, reward, done, state.alive, info["flying"])
 
     return jax.lax.scan(body, state, actions)[1]
 
@@ -42,7 +42,7 @@ def test_the_task_keeps_the_contract(task, preset):
     obs_after, state_after, reward, done, info = stepped
     assert same_shapes(obs, obs_after) and same_shapes(state, state_after), "a step changed a shape"
     assert reward.shape == (n,) and done.shape == ()
-    assert all(info[f].shape == (n,) for f in ("alive", "flying", "bootstrap"))
+    assert all(info[f].shape == (n,) for f in ("flying", "bootstrap"))
 
     keys = jax.random.split(key, EPISODES)
     actions = jax.random.uniform(key, (EPISODES, params.max_steps, n, env.NUM_ACTIONS), minval=-1.0, maxval=1.0)

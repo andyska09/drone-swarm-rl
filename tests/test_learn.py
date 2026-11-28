@@ -41,7 +41,7 @@ def test_same_seed_same_numbers():
 def test_metrics_carry_the_env_measurements():
     metrics = train(1)[0]
     assert "distance" in metrics, "an info scalar the env declared did not reach the metrics"
-    assert set(metrics) >= {"return", "ep_length", "death_rate", "explained_var", "approx_kl"}
+    assert set(metrics) >= {"return", "ep_length", "explained_var", "approx_kl"}
 
 
 def test_no_gradient_reaches_the_input_scale():
@@ -59,7 +59,6 @@ def test_metrics_split_by_role_and_leave_out_undefined_episodes():
     info = {
         "ep_length": jnp.array([10, 20]),
         "ep_return": jnp.array([[1.0, 3.0, -2.0], [5.0, 7.0, -6.0]]),
-        "alive": jnp.ones((2, 3), bool),
         "end": {
             "caught": jnp.array([1.0, 0.0]),
             "offset": jnp.array([[0.5, 0.7, 0.0], [jnp.nan, jnp.nan, 0.0]]),
@@ -73,8 +72,6 @@ def test_metrics_split_by_role_and_leave_out_undefined_episodes():
         "ep_length",
         "return_p",
         "return_e",
-        "death_rate_p",
-        "death_rate_e",
         "caught",
         "offset_p",
         "offset_e",

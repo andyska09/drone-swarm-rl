@@ -150,8 +150,7 @@ def episode_metrics(info, end, steps, slices, lead):
         return jnp.sum(x * steps) / jnp.sum(steps)
 
     out = {"ep_length": at_end(info["ep_length"])}
-    for name, x in (("return", info["ep_return"]), ("death_rate", 1.0 - info["alive"])):
-        out |= {k: at_end(v) for k, v in split(name, x).items()}
+    out |= {k: at_end(v) for k, v in split("return", info["ep_return"]).items()}
     for name, x in info["end"].items():
         out |= {k: at_end(v) for k, v in split(name, x).items()}
     for name, x in info["step"].items():
