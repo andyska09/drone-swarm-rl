@@ -40,6 +40,7 @@ class EnvParams(core.Common):
     net_offset: float = 0.4
     body_catch: bool = flax.struct.field(pytree_node=False, default=False)
     net_kills: bool = flax.struct.field(pytree_node=False, default=True)
+    team_catch: bool = flax.struct.field(pytree_node=False, default=True)
 
     spacing: float = 2.0
 
@@ -166,7 +167,8 @@ def compute_reward(before, d, rate_ref, alive, fail, collide, caught, params):
 
     clock = jnp.zeros(params.n_drones).at[evader].set(cfg.step) - cfg.coll_pe * both
     clock = clock.at[evader].add(-cfg.outside * core.out_of_arena(d, params)[evader])
-    catch = jnp.full(params.n_drones, cfg.catch).at[evader].set(-cfg.catch)
+    paid = is_caught(d, params) | params.team_catch
+    catch = jnp.zeros(params.n_drones).at[pursuers].set(cfg.catch * paid).at[evader].set(-cfg.catch)
 
     return (
         jnp.where(
