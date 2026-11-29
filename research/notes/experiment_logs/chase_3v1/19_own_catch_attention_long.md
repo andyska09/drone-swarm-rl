@@ -16,3 +16,11 @@ python3 tools/rci/submit.py --walltime 3:00:00 --seeds 0 1 -- \
     --set-env team_catch=false \
     --out runs/19_own_catch_attention_long/steps1e9
 ```
+
+## Results
+
+| config | net | steps | `caught_e` | `time_limit` | `coll_pp` |
+|---|---|---|---|---|---|
+| `team_catch_false` of `16_own_catch` | MLP | 5e8 | 0.663 | 0.099 | 0.238 |
+| `net_attention` of `17_own_catch_attention` | attention | 5e8 | 0.457 | 0.371 | 0.171 |
+| `steps1e9` | attention | 1e9 | 0.754 | 0.170 | 0.075 |
