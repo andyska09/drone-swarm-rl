@@ -14,3 +14,11 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 -- \
     --set-env weak_max_rpm=4679 --set-env weak_air_resistance_coeff=4.244 \
     --out runs/21_team_catch_mlp_long/steps1e9
 ```
+
+## Results
+
+| config | `team_catch` | steps | `caught_e` | `time_limit` | `coll_pp` | `time_to_catch` |
+|---|---|---|---|---|---|---|
+| `apf_3v1_weak_v4_a7` of `12_weak_pursuer` | true | 5e8 | 0.148 | 0.676 | 0.173 | 6.669 |
+| `steps1e9` of `20_own_catch_mlp_long` | false | 1e9 | 0.887 | 0.030 | 0.083 | 5.335 |
+| `steps1e9` | true | 1e9 | 0.411 | 0.496 | 0.091 | 6.900 |
