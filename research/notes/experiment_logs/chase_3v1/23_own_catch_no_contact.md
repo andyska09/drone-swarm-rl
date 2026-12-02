@@ -20,3 +20,10 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 -- \
 - `net_kills=false`: a pursuer in the net of a different pursuer is not a collision.
 - `collision_dist=0`: no two bodies collide. This holds for two pursuers, and for a pursuer and the evader, so the cost `coll_pe` goes away too.
 - A capture with the net stays.
+
+## Results
+
+| config | contact | steps | `caught_e` | min | max | `time_limit` | `coll_pp` | `time_to_catch` |
+|---|---|---|---|---|---|---|---|---|
+| `steps1e9` of `20_own_catch_mlp_long` | yes | 1e9 | 0.887 | 0.884 | 0.890 | 0.030 | 0.083 | 5.335 |
+| `no_contact` | no | 1e9 | 0.895 | 0.831 | 0.959 | 0.105 | 0.000 | 5.374 |
