@@ -114,6 +114,24 @@ def test_a_net_on_another_pursuer_kills_both():
     assert bool(done) and bool(info["end"]["coll_pp"])
 
 
+def apf_action(params, drone):
+    act, start = chase.PILOTS["apf"](params, jnp.array([params.roles.index("evader")]))
+    _, state = chase.reset(jax.random.PRNGKey(0), params)
+    state, carry = start(state.replace(drone=drone))
+    return act(state, None, carry)[0]
+
+
+def test_the_mean_push_of_three_pursuers_at_one_place_is_the_push_of_one():
+    _, state = chase.reset(jax.random.PRNGKey(0), THREE)
+    x = jnp.array([[3.0, 0.0, 8.0]] * 3 + [[0.0, 0.0, 8.0]])
+    three = state.drone.replace(x=x, v=jnp.zeros((4, 3)))
+    one = jax.tree.map(lambda q: q[jnp.array([0, 3])], three)
+
+    alone = apf_action(chase.EnvParams(), one)
+    assert jnp.allclose(apf_action(THREE.replace(apf_mean_push=True), three), alone), "the mean push is not one push"
+    assert not jnp.allclose(apf_action(THREE, three), alone), "the sum of three pushes is one push"
+
+
 def test_chase_starts_keep_the_drones_apart_and_inside_the_box():
     keys = jax.random.split(jax.random.PRNGKey(0), 256)
     _, state = jax.vmap(chase.reset, in_axes=(0, None))(keys, THREE)

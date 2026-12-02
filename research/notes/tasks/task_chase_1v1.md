@@ -276,6 +276,8 @@ $$
 - $f$ runs over the six faces of the box. $g_f$ is the gap from the evader to face $f$,
   $\hat n_f$ is the unit normal of $f$ into the box, and
   $\nu_f = \max\left(0,\ -\hat n_f \cdot v_e\right)$ is the speed toward $f$.
+- A run can turn on the mean push. Then the evader divides the first term by the number
+  of pursuers, 1.
 
 | symbol | value | source |
 |---|---|---|

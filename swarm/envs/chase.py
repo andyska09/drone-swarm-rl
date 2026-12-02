@@ -48,6 +48,7 @@ class EnvParams(core.Common):
     waypoint_reach: float = 0.2
 
     apf_r_wall: float = 9.997
+    apf_mean_push: bool = flax.struct.field(pytree_node=False, default=False)
 
 
 @flax.struct.dataclass
@@ -333,13 +334,14 @@ def apf(params, rows, factor=1.0, limited=True):
     pursuers, _ = _sides(params)
     lo = jnp.asarray(params.center) - core.half(params)
     hi = jnp.asarray(params.center) + core.half(params)
+    share = factor / len(pursuers) if params.apf_mean_push else factor
 
     def act(state, obs, pids):
         del obs
         d = state.drone
         own = jax.tree.map(lambda q: q[rows], d)
         a = jax.vmap(guidance.apf, in_axes=(0, 0, None, None, None, None, None, None))(
-            own.x, own.v, d.x[pursuers], d.v[pursuers], lo, hi, params.apf_r_wall, factor
+            own.x, own.v, d.x[pursuers], d.v[pursuers], lo, hi, params.apf_r_wall, share
         )
         if limited:
             a = jax.vmap(guidance.speed_limit)(a, own.v)
