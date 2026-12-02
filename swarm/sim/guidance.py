@@ -28,8 +28,8 @@ def frpn(dp, dv, gain=6.677, weight=0.337):
     return gain * ((1.0 - weight) * (dp + dv * t_go) / (t_go**2 + 1e-6) + weight * dp)
 
 
-def apf(x, v, x_p, v_p, lo, hi, factor=1.0):
-    k_p, k_w, c_p, c_w, r_w, e_p, e_w = 2.135, 57.89, 1.370, 29.71, 9.997, 1.032, 0.5652
+def apf(x, v, x_p, v_p, lo, hi, r_w, factor=1.0):
+    k_p, k_w, c_p, c_w, e_p, e_w = 2.135, 57.89, 1.370, 29.71, 1.032, 0.5652
 
     r = x - x_p
     dist = jnp.linalg.norm(r, axis=-1, keepdims=True)

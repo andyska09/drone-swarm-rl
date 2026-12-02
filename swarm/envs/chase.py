@@ -47,6 +47,8 @@ class EnvParams(core.Common):
     waypoint_range: float = 3.0
     waypoint_reach: float = 0.2
 
+    apf_r_wall: float = 9.997
+
 
 @flax.struct.dataclass
 class EnvState:
@@ -336,8 +338,8 @@ def apf(params, rows, factor=1.0, limited=True):
         del obs
         d = state.drone
         own = jax.tree.map(lambda q: q[rows], d)
-        a = jax.vmap(guidance.apf, in_axes=(0, 0, None, None, None, None, None))(
-            own.x, own.v, d.x[pursuers], d.v[pursuers], lo, hi, factor
+        a = jax.vmap(guidance.apf, in_axes=(0, 0, None, None, None, None, None, None))(
+            own.x, own.v, d.x[pursuers], d.v[pursuers], lo, hi, params.apf_r_wall, factor
         )
         if limited:
             a = jax.vmap(guidance.speed_limit)(a, own.v)
