@@ -4,7 +4,8 @@
   every task shares, and `task_<name>.md` for one task. `experiment_logs/` holds the
   experiments, one file each. `literature/` holds the literature reviews,
   and `literature/specs/` the paper specs, which `tools/specs/index.html` shows beside
-  our task specs. `learning/` holds explainers of the theory.
+  our task specs. `learning/` holds explainers of the theory. `reports/` holds the
+  progress reports, one HTML file each, with the date as its name.
 - `code_sources/` (GITIGNORED) — reference code, **not ours**:
   `mrs_multirotor_simulator/` (the C++ we reimplement), `PPO_example/` (the
   supervisor's JAX PPO), `quad-swarm-rl/` (PyTorch swarm, upstream clone),

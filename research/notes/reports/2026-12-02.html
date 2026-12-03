@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report 2026-12-02</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1c1e21; --muted: #666b73; --line: #e2e4e8;
+    --head: #f4f5f7; --metric: #f3f7fd; --hover: #fafbfc; --accent: #1f5fbf;
+    --good: #1a7f37; --bad: #cf222e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171a; --text: #e4e6ea; --muted: #9aa0a8; --line: #2c3036;
+      --head: #1e2126; --metric: #1a2330; --hover: #1b1e22; --accent: #7fb0f5;
+      --good: #56d364; --bad: #ff7b72;
+    }
+  }
+  body {
+    margin: 0 auto; padding: 32px 16px 64px; max-width: 1060px;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 40px 0 6px; }
+  h3 { font-size: 15px; margin: 18px 0 4px; }
+  p { margin: 6px 0; }
+  .sub, .note { color: var(--muted); }
+  .note { font-size: 13px; margin-bottom: 10px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 7px 0; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap; }
+  th, td { padding: 5px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--hover); }
+  th {
+    background: var(--head); cursor: pointer; user-select: none;
+    font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  th:hover { color: var(--accent); }
+  th[data-dir]::after { content: " ▲"; color: var(--accent); }
+  th[data-dir="desc"]::after { content: " ▼"; }
+  .metric { text-align: right; font-variant-numeric: tabular-nums; }
+  td.metric, tbody tr:hover td.metric { background: var(--metric); }
+  td.pos { color: var(--good); font-weight: 600; }
+  td.neg { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Report, 18 Nov – 2 Dec 2026</h1>
+<p class="sub">Chase: does a swarm of three pursuers catch more than one pursuer? The experiments 06 to 24 and the two pool runs.</p>
+
+<h2>Findings</h2>
+
+<h3>APF evader</h3>
+<ul>
+  <li><b>The swarm beats one pursuer in 1 of 14 matchups.</b> It has the 4 m/s drone, the MLP, the own reward and 1e9 steps: +0.028. The gap is smaller than the gap between the two seeds of the one pursuer, 0.831 and 0.887. 13 more swarm configs have no one pursuer with the same settings. (exp 20, 22)</li>
+  <li><b>Only the 4 m/s drone leaves room for the swarm.</b> There one pursuer catches 0.702 with 5e8 steps and 0.859 with 1e9 steps. With every other drone and evader, it catches 0.977 or more. (exp 06, 08, 12, 22)</li>
+  <li><b>The catch reward decides it.</b> 4 m/s drone, 1e9 steps: the swarm catches 0.887 when only the catcher gets the reward (<code>team_catch=false</code>), and 0.411 with the team reward. So Δ is +0.028 against −0.448. (exp 20, 21)</li>
+  <li><b>With a shorter wall push than in training, the swarm with the own reward beats one pursuer clearly.</b> Δ is +0.209 at 7.5 m, +0.147 at 5 m and +0.084 at 2.5 m. Both catches fall: at 7.5 m, 0.569 for the swarm and 0.360 for one pursuer. Exp 25 trains against this evader. It has no results yet. With a stronger push from the pursuers, the swarm with the team reward loses more: Δ goes from −0.060 to −0.345 at 8 times the push. (exp 07, 24)</li>
+  <li><b>Collisions between the pursuers do not explain the loss.</b> With no contact at all, the catch of the swarm changes little: 0.183 against 0.148 (team reward, 5e8), and 0.895 against 0.887 (own reward, 1e9). (exp 15, 23)</li>
+  <li><b><code>ent_coef</code> 0.001 in place of 0.003 stops the growth of the action std.</b> Against <code>apf_x8_free</code>, the swarm goes from 0.451 to 0.706, and to 0.805 with 1e9 steps. <code>ent_coef</code> 0 gives 0.445. (exp 08 to 11)</li>
+  <li><b>Attention does not beat the MLP where the task is hard.</b> 4 m/s drone, own reward, 1e9 steps: 0.754 against 0.887. Against <code>apf_x8_free</code>: 0.552 against 0.706. It has a lower <code>coll_pp</code> than the MLP in all six pairs. (exp 14, 17, 19)</li>
+</ul>
+
+<h3>Pool runs</h3>
+<ul>
+  <li><b>Against an evader that learns, the swarm catches much more than one pursuer.</b> The last generation of the pool runs: 0.730 and 0.573 for the swarm, 0.195 and 0.087 for one pursuer. (pool 00, 01)</li>
+  <li><b>The two pool runs have different evaders.</b> Each evader learned against its own pursuers. In seed 0, the evader of the one pursuer leaves the arena in 0.561 of the episodes.</li>
+</ul>
+
+<h2>1. MLP swarm against one pursuer: trained against a pilot evader</h2>
+<p class="note">Click a column head to sort. One row is one swarm of three pursuers, beside the one pursuer with the same settings. <code>Δ</code> = <code>caught_e, 3</code> − <code>caught_e, 1</code>. The config columns are those of the swarm.<br>
+<code>–</code>: no one pursuer run has the same evader, drone, steps, <code>ent_coef</code> and <code>collision_dist</code>. The reward, <code>net_kills</code> and <code>reward.coll_pp</code> do not count, because they change nothing for one pursuer.<br>
+Each number is the mean of seeds 0 and 1, from 4096 eval episodes against the evader of training. All runs: PPO, <code>lr</code> 1.25e-4, <code>gamma</code> 0.995, <code>clip_eps</code> 0.1, <code>num_steps</code> 128, 4096 envs.<br>
+<code>evader</code>: <code>apf</code> has the limits of 12 m/s and 20 m/s², <code>apf_x8_free</code> has 8 times the push and no limits. <code>drone</code>: the top speed of the pursuers. <code>reward</code>: who gets the catch reward. <code>contact</code>: <code>no cost</code> is <code>reward.coll_pp=0</code>, <code>no net kill</code> is <code>net_kills=false</code>, <code>none</code> is <code>net_kills=false</code> with <code>collision_dist=0</code>.</p>
+<div class="scroll"><table>
+<thead><tr><th class="">exp</th><th class="">evader</th><th class="">drone</th><th class="">reward</th><th class="">contact</th><th class="">ent_coef</th><th class="">steps</th><th class="metric">caught_e, 1</th><th class="metric">caught_e, 3</th><th class="metric" data-dir=desc>Δ</th><th class="metric">time_limit, 3</th><th class="metric">coll_pp, 3</th></tr></thead>
+<tbody>
+<tr><td class="">20</td><td class="">apf</td><td class="">4 m/s</td><td class="">own</td><td class="">full</td><td class="">0.001</td><td class="">1e9</td><td class="metric">0.859</td><td class="metric">0.887</td><td class="metric pos" data-v="0.028">+0.028</td><td class="metric">0.030</td><td class="metric">0.083</td></tr>
+<tr><td class="">16</td><td class="">apf</td><td class="">4 m/s</td><td class="">own</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.663</td><td class="metric neg" data-v="-0.039">−0.039</td><td class="metric">0.099</td><td class="metric">0.238</td></tr>
+<tr><td class="">06</td><td class="">apf</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.003</td><td class="">5e8</td><td class="metric">1.000</td><td class="metric">0.940</td><td class="metric neg" data-v="-0.06">−0.060</td><td class="metric">0.000</td><td class="metric">0.059</td></tr>
+<tr><td class="">12</td><td class="">apf</td><td class="">8 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.999</td><td class="metric">0.748</td><td class="metric neg" data-v="-0.251">−0.251</td><td class="metric">0.106</td><td class="metric">0.144</td></tr>
+<tr><td class="">12</td><td class="">apf</td><td class="">6 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.998</td><td class="metric">0.721</td><td class="metric neg" data-v="-0.277">−0.277</td><td class="metric">0.137</td><td class="metric">0.140</td></tr>
+<tr><td class="">21</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">1e9</td><td class="metric">0.859</td><td class="metric">0.411</td><td class="metric neg" data-v="-0.448">−0.448</td><td class="metric">0.496</td><td class="metric">0.091</td></tr>
+<tr><td class="">08</td><td class="">apf_x8_free</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.003</td><td class="">5e8</td><td class="metric">0.977</td><td class="metric">0.451</td><td class="metric neg" data-v="-0.526">−0.526</td><td class="metric">0.307</td><td class="metric">0.082</td></tr>
+<tr><td class="">15</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">no net kill</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.176</td><td class="metric neg" data-v="-0.526">−0.526</td><td class="metric">0.676</td><td class="metric">0.148</td></tr>
+<tr><td class="">12</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.148</td><td class="metric neg" data-v="-0.554">−0.554</td><td class="metric">0.676</td><td class="metric">0.173</td></tr>
+<tr><td class="">15</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">no cost</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.050</td><td class="metric neg" data-v="-0.652">−0.652</td><td class="metric">0.056</td><td class="metric">0.894</td></tr>
+<tr><td class="">11</td><td class="">paths</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.979</td><td class="metric">–</td><td class="metric">0.000</td><td class="metric">0.019</td></tr>
+<tr><td class="">11</td><td class="">apf</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.953</td><td class="metric">–</td><td class="metric">0.000</td><td class="metric">0.045</td></tr>
+<tr><td class="">13</td><td class="">apf</td><td class="">6 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">2e9</td><td class="metric">–</td><td class="metric">0.952</td><td class="metric">–</td><td class="metric">0.010</td><td class="metric">0.038</td></tr>
+<tr><td class="">13</td><td class="">apf</td><td class="">8 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">2e9</td><td class="metric">–</td><td class="metric">0.942</td><td class="metric">–</td><td class="metric">0.005</td><td class="metric">0.052</td></tr>
+<tr><td class="">23</td><td class="">apf</td><td class="">4 m/s</td><td class="">own</td><td class="">none</td><td class="">0.001</td><td class="">1e9</td><td class="metric">–</td><td class="metric">0.895</td><td class="metric">–</td><td class="metric">0.105</td><td class="metric">0.000</td></tr>
+<tr><td class="">18</td><td class="">apf</td><td class="">base</td><td class="">own</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.889</td><td class="metric">–</td><td class="metric">0.000</td><td class="metric">0.111</td></tr>
+<tr><td class="">10</td><td class="">apf_x8_free</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">1e9</td><td class="metric">–</td><td class="metric">0.805</td><td class="metric">–</td><td class="metric">0.035</td><td class="metric">0.064</td></tr>
+<tr><td class="">09</td><td class="">apf_x8_free</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.706</td><td class="metric">–</td><td class="metric">0.071</td><td class="metric">0.136</td></tr>
+<tr><td class="">09</td><td class="">apf_x8_free</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.445</td><td class="metric">–</td><td class="metric">0.365</td><td class="metric">0.073</td></tr>
+<tr><td class="">15</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">none</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.183</td><td class="metric">–</td><td class="metric">0.815</td><td class="metric">0.000</td></tr>
+</tbody>
+</table></div>
+
+<h2>2. Attention swarm against one pursuer: trained against a pilot evader</h2>
+<p class="note">The same as table 1, for the swarms with the attention net. The one pursuer has the MLP.</p>
+<div class="scroll"><table>
+<thead><tr><th class="">exp</th><th class="">evader</th><th class="">drone</th><th class="">reward</th><th class="">contact</th><th class="">ent_coef</th><th class="">steps</th><th class="metric">caught_e, 1</th><th class="metric">caught_e, 3</th><th class="metric" data-dir=desc>Δ</th><th class="metric">time_limit, 3</th><th class="metric">coll_pp, 3</th></tr></thead>
+<tbody>
+<tr><td class="">19</td><td class="">apf</td><td class="">4 m/s</td><td class="">own</td><td class="">full</td><td class="">0.001</td><td class="">1e9</td><td class="metric">0.859</td><td class="metric">0.754</td><td class="metric neg" data-v="-0.105">−0.105</td><td class="metric">0.170</td><td class="metric">0.075</td></tr>
+<tr><td class="">14</td><td class="">apf</td><td class="">8 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.999</td><td class="metric">0.806</td><td class="metric neg" data-v="-0.193">−0.193</td><td class="metric">0.145</td><td class="metric">0.047</td></tr>
+<tr><td class="">17</td><td class="">apf</td><td class="">4 m/s</td><td class="">own</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.457</td><td class="metric neg" data-v="-0.245">−0.245</td><td class="metric">0.371</td><td class="metric">0.171</td></tr>
+<tr><td class="">14</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">0.702</td><td class="metric">0.105</td><td class="metric neg" data-v="-0.597">−0.597</td><td class="metric">0.806</td><td class="metric">0.089</td></tr>
+<tr><td class="">14</td><td class="">apf</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.968</td><td class="metric">–</td><td class="metric">0.000</td><td class="metric">0.028</td></tr>
+<tr><td class="">14</td><td class="">apf_x8_free</td><td class="">base</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">5e8</td><td class="metric">–</td><td class="metric">0.552</td><td class="metric">–</td><td class="metric">0.201</td><td class="metric">0.085</td></tr>
+<tr><td class="">14</td><td class="">apf</td><td class="">4 m/s</td><td class="">team</td><td class="">full</td><td class="">0.001</td><td class="">2e9</td><td class="metric">–</td><td class="metric">0.323</td><td class="metric">–</td><td class="metric">0.585</td><td class="metric">0.085</td></tr>
+</tbody>
+</table></div>
+
+<h2>3. Swarm against one pursuer: a changed evader, no training</h2>
+<p class="note">All have the MLP. One row is one changed APF evader. The one pursuer and the swarm learned against the evader of training (×1, the limits, 9.997 m) and fly against the changed one. Exp 07: the policies of exp 06 (5e8 steps, <code>ent_coef</code> 0.003), 4096 episodes. Exp 24: the policies of exp 20, 21 and 22 (1e9 steps), 1024 episodes. Mean of seeds 0 and 1.<br>
+<code>push ×</code>: the push from the pursuers on the evader. <code>limits</code>: its 12 m/s and 20 m/s². <code>r_wall</code>: a wall pushes the evader under this distance.</p>
+<div class="scroll"><table>
+<thead><tr><th class="">exp</th><th class="">drone</th><th class="">reward</th><th class="">push ×</th><th class="">limits</th><th class="">r_wall, m</th><th class="metric">caught_e, 1</th><th class="metric">caught_e, 3</th><th class="metric">Δ</th><th class="metric">time_limit, 3</th><th class="metric">coll_pp, 3</th></tr></thead>
+<tbody>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">1</td><td class="">yes</td><td class="">9.997</td><td class="metric">1.000</td><td class="metric">0.940</td><td class="metric neg" data-v="-0.06">−0.060</td><td class="metric">0.000</td><td class="metric">0.059</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">2</td><td class="">yes</td><td class="">9.997</td><td class="metric">1.000</td><td class="metric">0.918</td><td class="metric neg" data-v="-0.082">−0.082</td><td class="metric">0.000</td><td class="metric">0.080</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">2</td><td class="">no</td><td class="">9.997</td><td class="metric">0.998</td><td class="metric">0.918</td><td class="metric neg" data-v="-0.08">−0.080</td><td class="metric">0.001</td><td class="metric">0.073</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">4</td><td class="">yes</td><td class="">9.997</td><td class="metric">0.999</td><td class="metric">0.885</td><td class="metric neg" data-v="-0.114">−0.114</td><td class="metric">0.003</td><td class="metric">0.108</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">4</td><td class="">no</td><td class="">9.997</td><td class="metric">0.969</td><td class="metric">0.840</td><td class="metric neg" data-v="-0.129">−0.129</td><td class="metric">0.030</td><td class="metric">0.105</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">8</td><td class="">yes</td><td class="">9.997</td><td class="metric">0.965</td><td class="metric">0.620</td><td class="metric neg" data-v="-0.345">−0.345</td><td class="metric">0.044</td><td class="metric">0.300</td></tr>
+<tr><td class="">07</td><td class="">base</td><td class="">team</td><td class="">8</td><td class="">no</td><td class="">9.997</td><td class="metric">0.566</td><td class="metric">0.497</td><td class="metric neg" data-v="-0.069">−0.069</td><td class="metric">0.058</td><td class="metric">0.212</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">own</td><td class="">1</td><td class="">yes</td><td class="">9.997</td><td class="metric">0.870</td><td class="metric">0.887</td><td class="metric pos" data-v="0.017">+0.017</td><td class="metric">0.029</td><td class="metric">0.084</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">own</td><td class="">1</td><td class="">yes</td><td class="">7.5</td><td class="metric">0.360</td><td class="metric">0.569</td><td class="metric pos" data-v="0.209">+0.209</td><td class="metric">0.215</td><td class="metric">0.214</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">own</td><td class="">1</td><td class="">yes</td><td class="">5</td><td class="metric">0.135</td><td class="metric">0.282</td><td class="metric pos" data-v="0.147">+0.147</td><td class="metric">0.356</td><td class="metric">0.361</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">own</td><td class="">1</td><td class="">yes</td><td class="">2.5</td><td class="metric">0.051</td><td class="metric">0.135</td><td class="metric pos" data-v="0.084">+0.084</td><td class="metric">0.508</td><td class="metric">0.343</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">team</td><td class="">1</td><td class="">yes</td><td class="">9.997</td><td class="metric">0.870</td><td class="metric">0.409</td><td class="metric neg" data-v="-0.461">−0.461</td><td class="metric">0.496</td><td class="metric">0.093</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">team</td><td class="">1</td><td class="">yes</td><td class="">7.5</td><td class="metric">0.360</td><td class="metric">0.228</td><td class="metric neg" data-v="-0.132">−0.132</td><td class="metric">0.663</td><td class="metric">0.106</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">team</td><td class="">1</td><td class="">yes</td><td class="">5</td><td class="metric">0.135</td><td class="metric">0.127</td><td class="metric neg" data-v="-0.008">−0.008</td><td class="metric">0.723</td><td class="metric">0.145</td></tr>
+<tr><td class="">24</td><td class="">4 m/s</td><td class="">team</td><td class="">1</td><td class="">yes</td><td class="">2.5</td><td class="metric">0.051</td><td class="metric">0.077</td><td class="metric pos" data-v="0.026">+0.026</td><td class="metric">0.720</td><td class="metric">0.175</td></tr>
+</tbody>
+</table></div>
+
+<h2>4. Swarm against one pursuer: pool runs</h2>
+<p class="note">Both sides learn, each against the older versions of the other: 13 generations, 1.4e9 steps. <code>caught_e, 1</code> is from the 1v1 pool run and <code>caught_e, 3</code> from the 3v1 pool run. Each run has its own evaders, so <code>evader_13</code> is a different evader in each run and in each seed. <code>pursuer_13</code> and <code>evader_13</code> are the last generation.</p>
+<div class="scroll"><table>
+<thead><tr><th class="">pursuer</th><th class="">evader</th><th class="">seed</th><th class="metric">caught_e, 1</th><th class="metric">caught_e, 3</th><th class="metric">Δ</th><th class="metric">OOB_e, 1</th><th class="metric">OOB_e, 3</th><th class="metric">coll_pp, 3</th></tr></thead>
+<tbody>
+<tr><td class="">pursuer_13</td><td class="">paths</td><td class="">0</td><td class="metric">0.999</td><td class="metric">0.917</td><td class="metric neg" data-v="-0.082">−0.082</td><td class="metric">0.000</td><td class="metric">0.000</td><td class="metric">0.080</td></tr>
+<tr><td class="">pursuer_13</td><td class="">paths</td><td class="">1</td><td class="metric">1.000</td><td class="metric">0.895</td><td class="metric neg" data-v="-0.105">−0.105</td><td class="metric">0.000</td><td class="metric">0.000</td><td class="metric">0.101</td></tr>
+<tr><td class="">pursuer_13</td><td class="">evader_12</td><td class="">0</td><td class="metric">0.701</td><td class="metric">0.880</td><td class="metric pos" data-v="0.179">+0.179</td><td class="metric">0.048</td><td class="metric">0.027</td><td class="metric">0.026</td></tr>
+<tr><td class="">pursuer_13</td><td class="">evader_12</td><td class="">1</td><td class="metric">0.268</td><td class="metric">0.841</td><td class="metric pos" data-v="0.573">+0.573</td><td class="metric">0.144</td><td class="metric">0.020</td><td class="metric">0.076</td></tr>
+<tr><td class="">pursuer_13</td><td class="">evader_13</td><td class="">0</td><td class="metric">0.195</td><td class="metric">0.730</td><td class="metric pos" data-v="0.535">+0.535</td><td class="metric">0.561</td><td class="metric">0.070</td><td class="metric">0.053</td></tr>
+<tr><td class="">pursuer_13</td><td class="">evader_13</td><td class="">1</td><td class="metric">0.087</td><td class="metric">0.573</td><td class="metric pos" data-v="0.486">+0.486</td><td class="metric">0.043</td><td class="metric">0.053</td><td class="metric">0.097</td></tr>
+<tr><td class="">frpn</td><td class="">evader_13</td><td class="">0</td><td class="metric">0.001</td><td class="metric">0.023</td><td class="metric pos" data-v="0.022">+0.022</td><td class="metric">0.145</td><td class="metric">0.001</td><td class="metric">0.643</td></tr>
+<tr><td class="">frpn</td><td class="">evader_13</td><td class="">1</td><td class="metric">0.001</td><td class="metric">0.039</td><td class="metric pos" data-v="0.038">+0.038</td><td class="metric">0.169</td><td class="metric">0.003</td><td class="metric">0.572</td></tr>
+</tbody>
+</table></div>
+
+<script>
+  function key(cell) {
+    const text = (cell.dataset.v ?? cell.textContent).trim();
+    const number = parseFloat(text);
+    return isNaN(number) ? text : number;
+  }
+  function compare(a, b, sign) {
+    if (typeof a !== typeof b) return typeof a === "number" ? -1 : 1;
+    return sign * (typeof a === "number" ? a - b : a.localeCompare(b));
+  }
+  document.querySelectorAll("th").forEach((head) => {
+    head.addEventListener("click", () => {
+      const table = head.closest("table");
+      const column = head.cellIndex;
+      const first = head.classList.contains("metric") ? "desc" : "asc";
+      const dir = head.dataset.dir ? (head.dataset.dir === "asc" ? "desc" : "asc") : first;
+      table.querySelectorAll("th").forEach((other) => delete other.dataset.dir);
+      head.dataset.dir = dir;
+      const body = table.tBodies[0];
+      const rows = Array.from(body.rows);
+      rows.sort((x, y) => compare(key(x.cells[column]), key(y.cells[column]), dir === "asc" ? 1 : -1));
+      rows.forEach((row) => body.appendChild(row));
+    });
+  });
+</script>
+</body>
+</html>
