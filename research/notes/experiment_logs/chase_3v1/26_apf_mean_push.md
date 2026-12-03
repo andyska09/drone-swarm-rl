@@ -19,3 +19,17 @@
 - A part holds when its whole interval is on the right side of its line. For part 3, the interval is that of the difference between three pursuers and the control group, and its line is 0.
 - The prediction, written before the runs, is `caught_e` at 7.5, 5 and 2.5 m. One pursuer: 0.50, 0.40 and 0.15. Three pursuers: 0.90, 0.80 and 0.65. The control group: 0.78, 0.70 and 0.45. So the claim can hold only at 5 m, and part 3 is the least sure part.
 - The reason for the prediction: the policies of seeds 0 and 1 of `25_wall_reach` flew 1024 episodes each against the mean push, with no new training (`scratch/apf_claim/s6_feel.py`). At 5 m, one pursuer caught 0.388, three pursuers 0.505, and the control group 0.707.
+
+## Results
+
+| config | pursuers | rule | `apf_r_wall` | `caught_e` | 95 % interval | min | max | `time_limit` | `coll_pp` |
+|---|---|---|---|---|---|---|---|---|---|
+| `one_r_wall7.5` | 1 | mean | 7.5 m | 0.536 | 0.469 to 0.605 | 0.455 | 0.652 | 0.463 | 0.000 |
+| `one_r_wall5` | 1 | mean | 5 m | 0.102 | 0.038 to 0.199 | 0.019 | 0.292 | 0.895 | 0.000 |
+| `one_r_wall2.5` | 1 | mean | 2.5 m | 0.101 | 0.047 to 0.190 | 0.042 | 0.273 | 0.889 | 0.000 |
+| `own_r_wall7.5` | 3 | mean | 7.5 m | 0.786 | 0.761 to 0.813 | 0.755 | 0.831 | 0.115 | 0.098 |
+| `own_r_wall5` | 3 | mean | 5 m | 0.825 | 0.802 to 0.854 | 0.789 | 0.878 | 0.087 | 0.086 |
+| `own_r_wall2.5` | 3 | mean | 2.5 m | 0.717 | 0.656 to 0.765 | 0.607 | 0.791 | 0.193 | 0.085 |
+| control group | 3 | mean | 7.5 m | 0.847 | 0.804 to 0.890 | 0.797 | 0.910 | 0.151 | 0.000 |
+| control group | 3 | mean | 5 m | 0.330 | 0.180 to 0.521 | 0.124 | 0.701 | 0.662 | 0.000 |
+| control group | 3 | mean | 2.5 m | 0.345 | 0.240 to 0.506 | 0.207 | 0.658 | 0.636 | 0.000 |
