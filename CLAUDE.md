@@ -44,7 +44,8 @@ instructions. If a rule seems to clash with what I ask, ask me before you act.
 
 ### Code and tests
 
-Write them by [CODING_STANDARDS.md](CODING_STANDARDS.md).
+Write them by [CODING_STANDARDS.md](CODING_STANDARDS.md). The standards hold for every script,
+also for a script in `scratch/` and for a script that a subagent writes.
 
 ### For Codex
 
