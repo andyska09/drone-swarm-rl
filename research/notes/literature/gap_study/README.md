@@ -2,12 +2,26 @@
 
 ## The goal
 
-A paper at an A* machine-learning venue. This study finds the research question that is worth
-the work. It runs no experiment and changes no code.
+A paper at the level of an A* machine-learning venue. The venue itself is open: the level is
+what counts. This study finds the research question that is worth the work. It runs no
+experiment and changes no code.
 
 The top question of the user: **does a learned swarm solve something that one drone cannot
 solve?** Our field is pursuit-evasion with learned teams of drones, on real drone dynamics, in
 our own fast simulator.
+
+## The frame
+
+The user fixed these on 2026-12-04. Do not change them.
+
+- **Stay in pursuit-evasion.** Each candidate question is about pursuit with drones.
+- **"Cannot"** means that one learned pursuer loses against a best-response evader: a new
+  evader that trains against the frozen pursuer. Report two weaker meanings too: no plan of one
+  pursuer beats a fixed evader, and training does not find the plan in the given steps.
+- **The swarm must beat** one pursuer, and also the control group: three copies of the
+  one-pursuer policy that do not work together.
+- **Fair** means that no rule of the game changes with the number of pursuers. What more drones
+  bring by themselves stays: more nets, and more collisions.
 
 ## How to work
 
@@ -18,12 +32,21 @@ our own fast simulator.
   word finds.
 - **Let something else judge.** Each claim about a paper has its link and one short quote. A
   new agent attacks the candidates. The real reviews set the bar. The user and the supervisor
-  pick.
+  pick, after the study ends.
+
+## How to run
+
+- Run the whole study with no stop. If a step needs a decision of the user, write the question
+  down, take your pick, mark it as your pick, and go on.
+- Do the parts in order. Parts 2 and 3 can run side by side, each as a subagent.
+- Part 5 needs a new agent that gets only the results of parts 2, 3 and 4.
+- A subagent gives its result as text. The main chat checks each claim against its link and its
+  quote, and then writes the result under `## Result` in the file of the part.
+- Keep each result short. A table comes before text.
+- If a web search hits a limit, wait 30 minutes with a timer and try again. Close no part with a
+  thin search.
 
 ## The parts
-
-Do them in order. Each part can run in its own chat, and it reads the results of the parts
-before it. Write the result under `## Result` in the file of the part, on one screen.
 
 | part | its question |
 |---|---|
@@ -64,4 +87,3 @@ before it. Write the result under `## Result` in the file of the part, on one sc
   goes into this folder.
 - Mark a claim with no source as "not checked".
 - Put each new PDF into `research/papers/`, with its text copy and its row in the index.
-- Ask the user when the choice is the user's: the venue and the pick.
