@@ -71,7 +71,7 @@ The user fixed these on 2026-12-04. Do not change them.
 
 ## Leads to test first
 
-- [report_2026-11-25.md](../report_2026-11-25.md) is our own field report. Its searches were
+- [report_2026-11-25.md](../../reports/report_2026-11-25.md) is our own field report. Its searches were
   thin, and some of its claims failed a later check (`scratch/apf_claim/s1_claims_check.md`).
 - Its main lead: no paper compares a learned team with one learned pursuer on the same task
   with real drone dynamics, and none scores a team against a best-response evader.
