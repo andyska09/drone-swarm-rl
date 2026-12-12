@@ -144,6 +144,7 @@ Each other preset is one of these four, with these changes:
 | `apf_1v1` | `default` | none | none | APF |
 | `apf_1v1_weak` | `default` | none | none | APF |
 | `apf_x8_free_1v1` | `default` | none | none | free APF×8 |
+| `1v1_v8_a13` | `default` | none | none | learns |
 | `default_p_attitude` | `default` | attitude | none | learns |
 | `default_p_rpm` | `default` | rpm | none | learns |
 | `default_p_attitude_rpm` | `default` | attitude, rpm | none | learns |
@@ -157,7 +158,7 @@ Each other preset is one of these four, with these changes:
 | `nemecek_p_attitude_rpm_e_rpm` | `nemecek` | attitude, rpm | rpm | learns |
 | `nemecek_p_attitude_rpm_e_attitude_rpm` | `nemecek` | attitude, rpm | attitude, rpm | learns |
 
-In `apf_1v1_weak`, the pursuer flies the weak drone.
+In `apf_1v1_weak` and `1v1_v8_a13`, the pursuer flies the weak drone.
 
 ## Training
 

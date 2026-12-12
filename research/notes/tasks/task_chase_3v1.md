@@ -2,7 +2,7 @@
 
 Three pursuers chase one evader. Each pursuer carries a net under its body and catches
 the evader with it. In the paths presets and the APF presets, a pilot flies the evader,
-and only the pursuers learn. In `3v1`, both sides learn.
+and only the pursuers learn. In `3v1` and `3v1_v8_a13`, both sides learn.
 
 This spec covers the presets of `chase` with three pursuers. The presets with one pursuer
 are in [chase 1v1](task_chase_1v1.md).
@@ -127,6 +127,7 @@ Every preset has the default box, with closed walls.
 | preset | the pursuers sense | the evader in training |
 |---|---|---|
 | `3v1` | none | learns |
+| `3v1_v8_a13` | none | learns |
 | `paths_3v1` | none | paths |
 | `paths_3v1_attitude` | attitude | paths |
 | `paths_3v1_rpm` | rpm | paths |
@@ -146,15 +147,16 @@ In `paths_3v1_body`, a pursuer catches the evader with its body:
 
 In `paths_3v1_netpass`, a coll_pp is a touch between the bodies of two pursuers.
 
-In `apf_3v1_weak`, the pursuers fly the weak drone.
+In `apf_3v1_weak` and `3v1_v8_a13`, the pursuers fly the weak drone.
 
 ## Training
 
 - In the paths presets and the APF presets, only the pursuers learn, against the pilot of
   the preset, in one phase. The network of the evader keeps its first weights and never
   flies. These runs use the values of the table.
-- In `3v1`, with $G = 0$ generations, both sides learn at the same time, against each
-  other. With $G > 0$, each side learns against a pool of frozen opponents, as below.
+- In `3v1` and `3v1_v8_a13`, with $G = 0$ generations, both sides learn at the same time,
+  against each other. With $G > 0$, each side learns against a pool of frozen opponents,
+  as below.
 
 | setting, against a pilot | value |
 |---|---|
