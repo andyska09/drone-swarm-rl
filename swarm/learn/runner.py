@@ -44,6 +44,7 @@ class OnePhase:
 class Piloted:
     sides = (None,)
     count = 1
+    member = 0
 
     def __init__(self, cfg, env, piloted):
         self.cfg, self.env = cfg, env
@@ -55,8 +56,8 @@ class Piloted:
 
     def begin(self, path, generation, env_params, ts, key, learners):
         del path, generation, learners
-        weights = jax.tree.map(lambda x: jnp.zeros_like(x)[None], ts[self.role].params["actor"])
-        one_block = (jnp.zeros(1, jnp.int32), weights)
+        weights = jax.tree.map(lambda x: x[None], ts[self.role].params["actor"])
+        one_block = (jnp.full(1, self.member, jnp.int32), weights)
         key, k_reset, k_learn = jax.random.split(key, 3)
         start = functools.partial(self.rival_seat(env_params, None)[2], pool=one_block)
         obs, vec = vecenv.reset(k_reset, self.env, env_params, self.cfg, start)
@@ -65,6 +66,19 @@ class Piloted:
 
     def end(self, path, generation, ts, update):
         del path, generation, ts, update
+
+
+class Frozen(Piloted):
+    member = 1
+
+    def __init__(self, cfg, env):
+        file = Path(cfg.frozen)
+        ((role, self.params),) = rundir.load(file.parent, file.name)["params"].items()
+        super().__init__(cfg, env, (role, pool.SEEDS[role]))
+
+    def begin(self, path, generation, env_params, ts, key, learners):
+        ts = {**ts, self.role: ts[self.role].replace(params=self.params)}
+        return super().begin(path, generation, env_params, ts, key, learners)
 
 
 def progress_columns(row, names):
@@ -147,6 +161,10 @@ def _phases(cfg, env, env_params):
             role, pilot = env_params.piloted
             raise ValueError(f"{cfg.preset} has no pools: {pilot} flies its {role}")
         return Piloted(cfg, env, env_params.piloted)
+    if cfg.frozen:
+        if cfg.generations:
+            raise ValueError(f"a run with frozen={cfg.frozen} has no pools")
+        return Frozen(cfg, env)
     return pool.Phases(cfg, env, env_params) if cfg.generations else OnePhase()
 
 

@@ -25,6 +25,7 @@ class TrainConfig:
     max_grad_norm: float = 0.5
 
     generations: int = 0
+    frozen: str = ""
 
     net: str = "mlp"
     hidden: tuple = (256, 256)
