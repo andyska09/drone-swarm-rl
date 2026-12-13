@@ -28,6 +28,7 @@ class TrainConfig:
     frozen: str = ""
 
     net: str = "mlp"
+    central_policy: str = ""
     hidden: tuple = (256, 256)
     activation: str = "tanh"
     init_std: float = 1.0

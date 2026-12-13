@@ -106,3 +106,22 @@ def test_a_frozen_role_does_not_move():
         moved = jax.tree.map(lambda a, b: bool(jnp.any(a != b)), before, after)
         assert not any(jax.tree.leaves(moved[rival])), f"the frozen {rival} took a step"
         assert any(jax.tree.leaves(moved[side])), f"the trained {side} did not move"
+
+
+def mate_reacts(central_policy):
+    cfg = config.TrainConfig(task="chase", preset="3v1", num_envs=64, central_policy=central_policy)
+    env, env_params = envs.make(cfg.task, cfg.preset)
+    ts, learner = ppo.make(cfg, env, env_params)[0](jax.random.PRNGKey(0))
+    actor = ppo.make_actor(ppo.make_net(cfg, env)[0], envs.role_slices(env_params.roles))
+    weights = {role: t.params for role, t in ts.items()}
+
+    obs = learner.obs
+    pushed = obs.actor["pursuer"].at[:, 0].add(1.0)
+    before, _ = actor(weights, obs)
+    after, _ = actor(weights, obs.replace(actor={**obs.actor, "pursuer": pushed}))
+    return bool(jnp.any(before[:, 1] != after[:, 1]))
+
+
+def test_only_a_central_policy_reads_the_input_of_a_mate():
+    assert mate_reacts("pursuer"), "the central policy did not read the input of a mate"
+    assert not mate_reacts(""), "a decentralized policy read the input of a mate"

@@ -1,6 +1,10 @@
 import argparse
 import json
+import math
 import pathlib
+import statistics
+
+from scipy.stats import t
 
 SCORE = "caught_e"
 CONTEXT = ("coll_pp", "time_to_catch")
@@ -8,6 +12,13 @@ CONTEXT = ("coll_pp", "time_to_catch")
 
 def mean(values):
     return sum(values) / len(values)
+
+
+def t_interval(values):
+    if len(values) < 2:
+        return math.nan, math.nan
+    half = t.ppf(0.975, len(values) - 1) * statistics.stdev(values) / math.sqrt(len(values))
+    return mean(values) - half, mean(values) + half
 
 
 def own_eval(run):
@@ -34,12 +45,15 @@ def main():
         if evals:
             score = [e[SCORE] for e in evals]
             context = [mean([e[k] for e in evals]) for k in CONTEXT]
-            rows.append((mean(score), min(score), max(score), *context, config.name, len(evals), len(runs)))
+            rows.append(
+                (mean(score), *t_interval(score), min(score), max(score), *context, config.name, len(evals), len(runs))
+            )
 
-    print(f"| config | seeds | {SCORE} | min | max | " + " | ".join(CONTEXT) + " |")
-    print("|---" * (5 + len(CONTEXT)) + "|")
-    for *numbers, name, done, total in sorted(rows, reverse=True):
-        print(f"| {name} | {done}/{total} | " + " | ".join(f"{v:.3f}" for v in numbers) + " |")
+    print(f"| config | seeds | {SCORE} | 95 % t interval | min | max | " + " | ".join(CONTEXT) + " |")
+    print("|---" * (6 + len(CONTEXT)) + "|")
+    for score, low, high, *numbers, name, done, total in sorted(rows, reverse=True):
+        cells = [f"{score:.3f}", f"{low:.3f} to {high:.3f}", *(f"{v:.3f}" for v in numbers)]
+        print(f"| {name} | {done}/{total} | " + " | ".join(cells) + " |")
 
 
 if __name__ == "__main__":

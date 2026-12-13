@@ -215,6 +215,24 @@ $$
 - The environments of each side form 64 blocks of the same size. Member $j$ flies in $64\, \mu_j$
   blocks, rounded by the largest remainder. A block keeps its member for the whole phase.
 
+### Central policy
+
+- A run can fly the three pursuers with one central policy. The evader keeps its
+  decentralized policy.
+
+| what | value |
+|---|---|
+| input | the actor inputs of the three pursuers, joined in the order of the drones: $3\,(44 + 3s)$ values |
+| output | the 12 action values of the three pursuers, each with its own learned std |
+| hidden layers | 2 × 768, three times the default width |
+
+- The input scale works on the actor input of each pursuer, before the join.
+- The critic is the default. So each pursuer $p$ has its own value and its own advantage
+  $A_p$.
+- The policy learns from one advantage, $\sum_p A_p$, centred and scaled.
+- The PPO ratio is the ratio of the probability of all 12 action values together. The
+  entropy is the entropy of all 12.
+
 ## Evaluation
 
 A role can be flown by its network, or by one of these pilots:
