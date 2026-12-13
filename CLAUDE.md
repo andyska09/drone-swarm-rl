@@ -35,7 +35,7 @@ instructions. If a rule seems to clash with what I ask, ask me before you act.
   paper spec in `research/notes/literature/specs/`, by its
   [README](research/notes/literature/specs/README.md).
 - Everything stays under the repo root, `handoff.md` included. Scripts, probes and build
-  artifacts go in `scratch/` (gitignored), never in `/tmp` or a session scratchpad.
+  artifacts go in `scratch/` (gitignored), never in `/tmp` or a session scratchpad. Remeber that scratch can be deleted anytime, so it should not contain any important files.
 - Unpublished papers under `research/papers/` stay local, and `CLAUDE.local.md` names
   them. Never commit one, never `git add -f` one, and never quote, summarise or name one
   in a tracked file, this one included.
