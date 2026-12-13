@@ -25,10 +25,10 @@ def own_eval(run):
     config = json.loads((run / "config.json").read_text())
     seats = {role: "checkpoint" for role in config["env"]["roles"]}
     seats.update([config["env"]["piloted"]] if config["env"]["piloted"] else [])
-    own = (seats, config["train"]["preset"], "latest")
+    own = (seats, config["train"]["preset"], "latest", {})
     for file in sorted(run.glob("evals/*/eval.json")):
         found = json.loads(file.read_text())
-        if (found["seats"], found["preset"], found["checkpoint"]) == own:
+        if (found["seats"], found["preset"], found["checkpoint"], found.get("set_env", {})) == own:
             return found["summary"]
     return None
 

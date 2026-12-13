@@ -1,4 +1,20 @@
+import dataclasses
 from dataclasses import dataclass
+
+
+def cast(current, text):
+    if isinstance(current, bool):
+        return text.lower() in ("1", "true", "yes")
+    if isinstance(current, tuple):
+        return tuple(int(v) for v in text.split(","))
+    return type(current)(text)
+
+
+def with_field(params, name, text):
+    head, _, rest = name.partition(".")
+    current = getattr(params, head)
+    value = with_field(current, rest, text) if rest else cast(current, text)
+    return dataclasses.replace(params, **{head: value})
 
 
 @dataclass

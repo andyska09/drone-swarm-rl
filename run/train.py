@@ -1,5 +1,4 @@
 import argparse
-import dataclasses
 import pathlib
 import sys
 
@@ -7,21 +6,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from swarm import envs
 from swarm.learn import config, runner
-
-
-def cast(current, text):
-    if isinstance(current, bool):
-        return text.lower() in ("1", "true", "yes")
-    if isinstance(current, tuple):
-        return tuple(int(v) for v in text.split(","))
-    return type(current)(text)
-
-
-def with_field(params, name, text):
-    head, _, rest = name.partition(".")
-    current = getattr(params, head)
-    value = with_field(current, rest, text) if rest else cast(current, text)
-    return dataclasses.replace(params, **{head: value})
 
 
 def main():
@@ -55,12 +39,12 @@ def main():
         cfg.total_timesteps = args.total_timesteps
     for override in args.set:
         name, _, text = override.partition("=")
-        setattr(cfg, name, cast(getattr(cfg, name), text))
+        setattr(cfg, name, config.cast(getattr(cfg, name), text))
 
     _, env_params = envs.make(args.task, args.preset)
     for override in args.set_env:
         name, _, text = override.partition("=")
-        env_params = with_field(env_params, name, text)
+        env_params = config.with_field(env_params, name, text)
 
     path, _ = runner.train(cfg, root=args.out, use_wandb=args.wandb, env_params=env_params)
     print(f"wrote {path}")

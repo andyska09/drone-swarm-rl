@@ -23,9 +23,18 @@ def main():
     )
     p.add_argument("--name", help="subdirectory under evals/")
     p.add_argument("--preset", help="fly another preset of the run's task, for example a bigger arena")
+    p.add_argument(
+        "--set-env",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="change one EnvParams field of the run, for example apf_r_wall=5 or reward.coll_pp=0",
+    )
     args = p.parse_args()
 
-    path, summary = evaluate.evaluate(args.run, args.episodes, args.checkpoint, args.seat, args.name, args.preset)
+    path, summary = evaluate.evaluate(
+        args.run, args.episodes, args.checkpoint, args.seat, args.name, args.preset, args.set_env
+    )
     for key in sorted(summary):
         print(f"{key:>24}  {summary[key]:10.4f}")
     print(f"wrote {path}")

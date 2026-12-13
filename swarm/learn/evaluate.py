@@ -1,4 +1,5 @@
 import dataclasses
+import functools
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from swarm import envs
-from swarm.learn import ppo, rundir, vecenv
+from swarm.learn import config, ppo, rundir, vecenv
 from swarm.learn.seats import combine, net_policy
 
 EVAL_SEED = 1_000_000
@@ -92,10 +93,21 @@ def eval_env(run, preset=None):
     return env, env_params
 
 
-def evaluate(run, episodes=1024, checkpoint="latest", seats=(), name=None, preset=None):
+def label(field, text, value):
+    last = field.rpartition(".")[2]
+    return f"{last}_{str(value).lower()}" if isinstance(value, bool) else f"{last}{text}"
+
+
+def evaluate(run, episodes=1024, checkpoint="latest", seats=(), name=None, preset=None, set_env=()):
     run = Path(run)
     cfg = rundir.load_config(run)
     env, env_params = eval_env(run, preset)
+    changed, labels = {}, []
+    for override in set_env:
+        field, _, text = override.partition("=")
+        env_params = config.with_field(env_params, field, text)
+        changed[field] = functools.reduce(getattr, field.split("."), env_params)
+        labels.append(label(field, text, changed[field]))
     if preset is not None:
         cfg = dataclasses.replace(cfg, preset=preset)
 
@@ -116,7 +128,7 @@ def evaluate(run, episodes=1024, checkpoint="latest", seats=(), name=None, prese
     per_episode = jax.jit(jax.vmap(measure))(keys)
 
     parts = [f"{r}_{Path(s).name}" for r, s in sorted(seats.items())]
-    named = "_".join(parts + ([f"preset_{preset}"] if preset else []))
+    named = "_".join(parts + ([f"preset_{preset}"] if preset else []) + labels)
     out = run / "evals" / (name or named or checkpoint)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -126,6 +138,7 @@ def evaluate(run, episodes=1024, checkpoint="latest", seats=(), name=None, prese
             {
                 "task": cfg.task,
                 "preset": cfg.preset,
+                "set_env": changed,
                 "seats": {r: seats.get(r, "checkpoint") for r in slices},
                 "checkpoint": checkpoint if step is not None else None,
                 "update": step,
