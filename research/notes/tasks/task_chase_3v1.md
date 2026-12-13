@@ -230,8 +230,9 @@ $$
 - The critic is the default. So each pursuer $p$ has its own value and its own advantage
   $A_p$.
 - The policy learns from one advantage, $\sum_p A_p$, centred and scaled.
-- The PPO ratio is the ratio of the probability of all 12 action values together. The
-  entropy is the entropy of all 12.
+- The PPO ratio is the ratio of the probability of all 12 action values together.
+- The entropy term is the mean, over the three pursuers, of the entropy of the 4 action
+  values of each pursuer. So each std gets one third of the entropy weight.
 
 ## Evaluation
 

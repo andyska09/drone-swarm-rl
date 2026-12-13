@@ -475,7 +475,7 @@ def make(cfg, env, env_params, pool_seat=None):
                         jnp.clip(ratio, 1 - cfg.clip_eps, 1 + cfg.clip_eps) * a_n,
                     )
                     squared = 0.5 * (value - target) ** 2
-                    ent = over_team(entropy(std), team)
+                    ent = entropy(std)
 
                     loss = (
                         _mean(clipped, tr.mask)
