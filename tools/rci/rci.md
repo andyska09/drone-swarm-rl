@@ -1,7 +1,8 @@
 # Running training on RCI
 
 `submit.py` sends one `sbatch` per job, and `job.sh` runs `run/train.py` on a GPU node,
-then `run/eval.py` on that run with 4096 episodes.
+then `run/eval.py` on that run with 4096 episodes. After a pool run it also runs
+`run/matrix.py`, which writes `matrix.csv` and `matrix.png` into the run folder.
 Every job writes straight into `runs/` in the repo on `/mnt/personal`, so there is no
 copy-back step on the cluster.
 

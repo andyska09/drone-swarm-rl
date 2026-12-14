@@ -21,4 +21,9 @@ timeout 300 "$PYTHON" -c "import jax; print(jax.devices())"
 RUN=$(grep '^wrote ' "logs/$SLURM_JOB_ID.out" | tail -n 1 | cut -d ' ' -f 2)
 "$PYTHON" run/eval.py "$RUN" --episodes 4096
 
+# Only a pool run has the pool/ folder that matrix.py reads.
+if [ -d "$RUN/pool" ]; then
+    "$PYTHON" run/matrix.py "$RUN"
+fi
+
 echo "=== done $(date) ==="
