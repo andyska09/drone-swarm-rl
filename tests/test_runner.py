@@ -60,9 +60,9 @@ def rows(file):
         return list(csv.DictReader(f))
 
 
-@pytest.mark.parametrize("kind", ("plain", "pool", "curriculum"))
+@pytest.mark.parametrize("kind", ("plain", "pool", "long_phase_0", "curriculum"))
 def test_a_resumed_run_trains_on_exactly(tmp_path, monkeypatch, kind):
-    pooled = kind == "pool"
+    pooled = kind in ("pool", "long_phase_0")
     cfg = dataclasses.replace(small(), checkpoint_every=1)
     if pooled:
         cfg = config.TrainConfig(
@@ -73,6 +73,7 @@ def test_a_resumed_run_trains_on_exactly(tmp_path, monkeypatch, kind):
             num_minibatches=2,
             total_timesteps=8 * 64 * 8,
             generations=1,
+            first_phase_steps=8 * 64 * 3 if kind == "long_phase_0" else 0,
             checkpoint_every=1,
             log_every=100,
         )
@@ -106,6 +107,8 @@ def test_a_resumed_run_trains_on_exactly(tmp_path, monkeypatch, kind):
     same = lambda r: {k: v for k, v in r.items() if k != "seconds"}
     assert [same(r) for r in rows(path / "metrics.csv")] == [same(r) for r in metrics]
     if pooled:
+        first = {r["update"] for r in metrics if r["generation"] == "0"}
+        assert len(first) == (3 if kind == "long_phase_0" else 2), "phase 0 has the wrong length"
         assert rows(path / "hedge.csv") == hedge, "the resumed phase weighed its pool again"
         phase = [r for r in hedge if (r["generation"], r["training"]) == ("1", "pursuer")]
         assert [r["member"] for r in phase] == ["paths", "evader_00"]

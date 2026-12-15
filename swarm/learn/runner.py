@@ -1,3 +1,4 @@
+import bisect
 import csv
 import dataclasses
 import functools
@@ -168,11 +169,15 @@ def _phases(cfg, env, env_params):
     return pool.Phases(cfg, env, env_params) if cfg.generations else OnePhase()
 
 
-def _per_phase(cfg, phases):
-    per_phase = cfg.num_updates // len(phases.sides) // phases.count
-    if per_phase == 0:
+def _edges(cfg, phases):
+    updates = cfg.num_updates // len(phases.sides)
+    first = cfg.first_phase_steps // (cfg.num_envs * cfg.num_steps)
+    if first and not cfg.generations:
+        raise ValueError("first_phase_steps needs a run with pools")
+    later = (updates - first) // (phases.count - 1) if first else updates // phases.count
+    if later <= 0:
         raise ValueError(f"{cfg.num_updates} updates cannot fill {phases.count} phases")
-    return per_phase
+    return [0] + [(first or later) + later * k for k in range(phases.count)]
 
 
 def _updates(cfg, env, env_params, phases):
@@ -206,7 +211,7 @@ def resume(path, use_wandb=False):
     }
 
     done = saved["update"]
-    started = -(-done // _per_phase(cfg, phases))
+    started = bisect.bisect_left(_edges(cfg, phases), done)
     _cut(path / "metrics.csv", lambda row: int(row["update"]) <= done)
     _cut(path / "hedge.csv", lambda row: int(row["generation"]) < started)
     rundir.say(path, f"resume at update {done}")
@@ -216,8 +221,8 @@ def resume(path, use_wandb=False):
 
 
 def _run(cfg, env, path, state, phases, use_wandb):
-    per_phase = _per_phase(cfg, phases)
-    total = per_phase * phases.count
+    edges = _edges(cfg, phases)
+    total = edges[-1]
     updates = _updates(cfg, env, state.env_params, phases)
     slices = envs.role_slices(state.env_params.roles)
     batch = len(phases.sides) * cfg.num_envs * cfg.num_steps
@@ -231,8 +236,8 @@ def _run(cfg, env, path, state, phases, use_wandb):
     first, clock = state.update, time.time()
 
     for u in range(first, total):
-        generation = u // per_phase
-        if u % per_phase == 0:
+        generation = bisect.bisect_right(edges, u) - 1
+        if u in edges:
             state.learners, state.ts, state.key = phases.begin(
                 path, generation, state.env_params, state.ts, state.key, state.learners
             )
@@ -271,9 +276,9 @@ def _run(cfg, env, path, state, phases, use_wandb):
                 state.env_params = harder
                 updates = _updates(cfg, env, state.env_params, phases)
         state.update = u + 1
-        if state.update % per_phase == 0:
+        if state.update in edges:
             phases.end(path, generation, state.ts, state.update)
-        if state.update % cfg.checkpoint_every == 0 or state.update % per_phase == 0:
+        if state.update % cfg.checkpoint_every == 0 or state.update in edges:
             save(path, state)
 
     if tracker is not None:

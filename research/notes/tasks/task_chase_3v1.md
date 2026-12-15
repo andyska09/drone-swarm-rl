@@ -171,6 +171,8 @@ In `apf_3v1_weak` and `3v1_v8_a13`, the pursuers fly the weak drone.
 
 - The run splits into $G + 1$ phases with the same number of updates, one for each
   generation $k = 0, \dots, G$.
+- A run can set the steps of phase 0. Then the other $G$ phases share the rest of the
+  updates equally.
 - In each phase both sides learn at the same time. Each side trains against the other
   side's pool as it was at the end of generation $k - 1$.
 - Each side has its own environments, its own blocks and its own opponent mix.

@@ -41,6 +41,7 @@ class TrainConfig:
     max_grad_norm: float = 0.5
 
     generations: int = 0
+    first_phase_steps: int = 0
     frozen: str = ""
 
     net: str = "mlp"
