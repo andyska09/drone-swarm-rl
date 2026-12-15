@@ -50,14 +50,15 @@ class Actor(nn.Module):
     init_std: float = 1.0
     attention: str = None
     central: str = ""
+    team_size: int = 1
 
     @nn.compact
     def __call__(self, *parts):
         x = _join(parts, self.attention, self.activation)
         x = _trunk(x, self.hidden, self.activation)
-        mean = nn.Dense(self.num_actions, kernel_init=orthogonal(0.01), bias_init=constant(0.0))(x)
+        mean = nn.Dense(self.team_size * self.num_actions, kernel_init=orthogonal(0.01), bias_init=constant(0.0))(x)
         log_std = self.param("log_std", constant(math.log(self.init_std)), (self.num_actions,))
-        return mean, jnp.broadcast_to(jnp.exp(log_std), mean.shape)
+        return mean, jnp.broadcast_to(jnp.tile(jnp.exp(log_std), self.team_size), mean.shape)
 
 
 class Critic(nn.Module):
@@ -187,7 +188,7 @@ def make_net(cfg, env):
 
 
 def team_net(net, size):
-    return net.clone(num_actions=size * net.num_actions, hidden=tuple(size * h for h in net.hidden))
+    return net.clone(team_size=size, hidden=tuple(size * h for h in net.hidden))
 
 
 def joined(x):
@@ -196,12 +197,6 @@ def joined(x):
 
 def per_drone(x, size):
     return x.reshape(x.shape[:-1] + (size, -1))
-
-
-def over_team(x, team):
-    if team is None:
-        return x
-    return x.at[..., team].set(x[..., team].sum(-1, keepdims=True))
 
 
 def sides(drones, n):
@@ -334,7 +329,6 @@ def make(cfg, env, env_params, pool_seat=None):
     slices = envs.role_slices(env_params.roles)
     if cfg.central_policy and cfg.central_policy not in slices:
         raise ValueError(f"central_policy names one role of {list(slices)}, not {cfg.central_policy!r}")
-    team = slices.get(cfg.central_policy)
     opponents = opponent_slices(env_params.roles)
     actor = make_actor(actor_net, slices)
     critic = make_critic(critic_net, slices, opponents)
@@ -463,19 +457,19 @@ def make(cfg, env, env_params, pool_seat=None):
 
             def minibatch(ts, batch):
                 tr, a, target = batch
-                a_n = normalize_by_role(over_team(a, team), tr.mask, slices)
+                a_n = normalize_by_role(a, tr.mask, slices)
 
                 def loss_fn(params):
                     mean, std = actor(params, tr.obs)
                     value = critic(params, tr.obs, tr.action)
-                    ratio = jnp.exp(over_team(log_prob(tr.draw, mean, std) - tr.log_prob, team))
+                    ratio = jnp.exp(log_prob(tr.draw, mean, std) - tr.log_prob)
 
                     clipped = -jnp.minimum(
                         ratio * a_n,
                         jnp.clip(ratio, 1 - cfg.clip_eps, 1 + cfg.clip_eps) * a_n,
                     )
                     squared = 0.5 * (value - target) ** 2
-                    ent = over_team(entropy(std), team)
+                    ent = entropy(std)
 
                     loss = (
                         _mean(clipped, tr.mask)

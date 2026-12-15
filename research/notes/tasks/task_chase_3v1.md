@@ -225,15 +225,12 @@ $$
 | what | value |
 |---|---|
 | input | the actor inputs of the three pursuers, joined in the order of the drones: $3\,(44 + 3s)$ values |
-| output | the 12 action values of the three pursuers, each with its own learned std |
+| output | the 12 action values of the three pursuers. The pursuers share the 4 learned stds |
 | hidden layers | 2 × 768, three times the default width |
 
 - The input scale works on the actor input of each pursuer, before the join.
-- The critic is the default. So each pursuer $p$ has its own value and its own advantage
-  $A_p$.
-- The policy learns from one advantage, $\sum_p A_p$, centred and scaled.
-- The PPO ratio is the ratio of the probability of all 12 action values together. The
-  entropy is the entropy of all 12.
+- The critic and the PPO update are the default. So each pursuer has its own advantage,
+  PPO ratio and entropy, over its own 4 action values.
 
 ## Evaluation
 
