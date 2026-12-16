@@ -206,6 +206,12 @@ def sides(drones, n):
     return rivals, np.array(mates, dtype=int).reshape(len(mine), len(mine) - 1)
 
 
+def nearest_first(obs, role, drones):
+    rivals, _ = sides(drones, obs.world.shape[-2])
+    to_rivals = jnp.linalg.norm(obs.pairs[role][..., rivals, :3], axis=-1)
+    return jnp.argsort(to_rivals.min(-1), axis=-1)
+
+
 def repeat_rows(x, n):
     return jnp.broadcast_to(x[..., None, :, :], x.shape[:-2] + (n,) + x.shape[-2:])
 
@@ -267,8 +273,12 @@ def make_actor(net, slices):
                 m, s = net.apply(actor, *attention_input(obs, role, drones, net.attention))
             elif role == net.central:
                 size = len(drones)
-                m, s = team_net(net, size).apply(actor, joined(scaled(actor, obs.actor[role])))
-                m, s = per_drone(m, size), per_drone(s, size)
+                order = nearest_first(obs, role, drones)
+                blocks = jnp.take_along_axis(scaled(actor, obs.actor[role]), order[..., None], axis=-2)
+                m, s = team_net(net, size).apply(actor, joined(blocks))
+                back = jnp.argsort(order, axis=-1)
+                m = jnp.take_along_axis(per_drone(m, size), back[..., None], axis=-2)
+                s = per_drone(s, size)
             else:
                 m, s = net.apply(actor, scaled(actor, obs.actor[role]))
             mean = mean.at[..., drones, :].set(m)

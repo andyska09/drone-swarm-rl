@@ -224,8 +224,8 @@ $$
 
 | what | value |
 |---|---|
-| input | the actor inputs of the three pursuers, joined in the order of the drones: $3\,(44 + 3s)$ values |
-| output | the 12 action values of the three pursuers. The pursuers share the 4 learned stds |
+| input | the actor inputs of the three pursuers, joined in the order of their distance to the evader, nearest first: $3\,(44 + 3s)$ values |
+| output | the 12 action values of the three pursuers, in the order of the input. The pursuers share the 4 learned stds |
 | hidden layers | 2 × 768, three times the default width |
 
 - The input scale works on the actor input of each pursuer, before the join.
