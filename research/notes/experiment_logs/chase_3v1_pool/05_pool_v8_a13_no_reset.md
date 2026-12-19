@@ -18,3 +18,14 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 2 -- \
 - The runs repeat config `3v1` of `02_pool_v8_a13` with one change: `reset_std=false`. Each side keeps the std from the end of its last phase.
 - Every phase has 5e7 steps for each side. In `no_reset` of `04_long_phase_0`, phase 0 has 5e8.
 - In `02_pool_v8_a13`, the std of the three pursuers ends each phase between 0.82 and 0.92.
+
+## Results
+
+| config | `reset_std` | seed | `caught_e` | `OOB_e` | `crash_e` | `coll_pp` | `time_limit` | `OOB_p` | win rate | `pursuer_13` against `paths` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `3v1` of `02_pool_v8_a13` | true | 0 | 0.004 | 0.000 | 0.004 | 0.086 | 0.904 | 0.002 | 0.008 | 0.351 |
+| `3v1` of `02_pool_v8_a13` | true | 1 | 0.008 | 0.000 | 0.000 | 0.134 | 0.852 | 0.004 | 0.009 | 0.190 |
+| `3v1` of `02_pool_v8_a13` | true | 2 | 0.045 | 0.000 | 0.005 | 0.094 | 0.848 | 0.004 | 0.050 | 0.107 |
+| `3v1` | false | 0 | 0.133 | 0.000 | 0.104 | 0.131 | 0.625 | 0.000 | 0.237 | 0.629 |
+| `3v1` | false | 1 | 0.053 | 0.001 | 0.086 | 0.074 | 0.771 | 0.005 | 0.141 | 0.672 |
+| `3v1` | false | 2 | 0.012 | 0.012 | 0.021 | 0.118 | 0.829 | 0.003 | 0.046 | 0.579 |
