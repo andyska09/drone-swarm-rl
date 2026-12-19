@@ -47,11 +47,6 @@ instructions. If a rule seems to clash with what I ask, ask me before you act.
 Write them by [CODING_STANDARDS.md](CODING_STANDARDS.md). The standards hold for every script,
 also for a script in `scratch/` and for a script that a subagent writes.
 
-### For Codex
-
-Edit only the named file. Do not run tests. Stop after the edit, summarize it, and wait
-for approval before you touch another file. The only exception: I tell you to run wild.
-
 ## What this repository is
 
 A research workspace for multi-robot / swarm RL. Our own code lives in `swarm/`;
@@ -81,8 +76,9 @@ Read the map of a part before you read or change a file of that part.
 
 ## Commands
 
-Every command needs the `conda run -n drone-swarm` prefix, because bare `python` is not
-on PATH. `conda run` swallows stdout: to read the output, use
+Every `python` and `pytest` command needs the `conda run -n drone-swarm` prefix, because
+bare `python` is not on PATH. Run the `bash` and `python3` lines below as they are.
+`conda run` swallows stdout: to read the output, use
 `conda run --no-capture-output -n drone-swarm python ...`. The pinned versions are in
 [requirements.txt](requirements.txt).
 
@@ -110,7 +106,7 @@ python3 tools/rci/submit.py --walltime 1:00:00 -- ...  # the same on RCI: tools/
 ```
 
 Each task file lists its presets in `PRESETS`. `train.py` stops unless it gets both
-`--task` and `--preset`. A preset picks env values only — hyperparameters live in
+`--task` and `--preset`, or `--resume`. A preset picks env values only — hyperparameters live in
 `swarm/learn/config.py` and are overridden with `--set`.
 
 ## Agent skills
