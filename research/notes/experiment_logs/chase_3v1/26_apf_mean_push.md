@@ -33,3 +33,12 @@
 | control group | 3 | mean | 7.5 m | 0.847 | 0.804 to 0.890 | 0.797 | 0.910 | 0.151 | 0.000 |
 | control group | 3 | mean | 5 m | 0.330 | 0.180 to 0.521 | 0.124 | 0.701 | 0.662 | 0.000 |
 | control group | 3 | mean | 2.5 m | 0.345 | 0.240 to 0.506 | 0.207 | 0.658 | 0.636 | 0.000 |
+
+## Note
+
+Checks after the runs, with the saved policies and no new training. The scripts are in `scratch/apf_claim/` and `scratch/break_claim/`. Their output files are gone, so run them again before you cite a number.
+
+- **Most of the gain is not teamwork.** At 5 m, the catch goes from 0.106 (one pursuer) to 0.831 (three pursuers). A better hunter gives +0.20, the weaker push gives +0.39, and three pursuers together give +0.14.
+- **The pursuers do use where their mates are.** With no contact, the three catch 0.895. If they also see their mates at a wrong place, they catch 0.60 to 0.63.
+- **One pursuer can catch.** A plan search with no learning catches in 0.930 to 0.992 of 128 starts, over four reaches of the wall push. So one pursuer does not learn it in 1e9 steps, but the drone can do it.
+- **Part 1 is not certain.** The t interval fits 5 seeds better than the bootstrap interval. For three pursuers at 5 m it is 0.784 to 0.866, so it crosses 0.80.
