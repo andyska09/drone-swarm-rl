@@ -11,9 +11,9 @@ it changes. `Default.` in a task spec means that the section here holds.
 | step | one policy step of $\Delta t$ |
 | role | a group of drones that share one policy, for example `pursuer` |
 | `<name>_<r>` | a name for one role: the name, then the first letter of the role, for example `return_p` or `crash_e`. Two letters name an event of two drones, for example `coll_pp`. The code uses the same names |
-| policy | the network that flies the drones of one role. It sees only the actor input |
+| policy | the network that flies the drones of one role |
 | decentralized policy | a policy that gives the action of one drone from the actor input of that drone. This is the default |
-| central policy | a policy that reads the actor inputs of all drones of its role, and gives all their actions at once |
+| central policy | a policy that reads one token for each drone of its role, and gives all their actions at once. The task says what a token holds |
 | critic | the network that estimates the reward still to come. Only training uses it |
 | touch | two drones touch when $d_{ij} < d_c$. A drone touches a wall when its ball of radius $\rho$ meets the wall |
 | death | a drone fails and stops. Its last reward comes at the step it dies in |

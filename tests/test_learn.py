@@ -108,20 +108,44 @@ def test_a_frozen_role_does_not_move():
         assert any(jax.tree.leaves(moved[side])), f"the trained {side} did not move"
 
 
-def mate_reacts(central_policy):
+def pursuers_3v1(central_policy):
     cfg = config.TrainConfig(task="chase", preset="3v1", num_envs=64, central_policy=central_policy)
     env, env_params = envs.make(cfg.task, cfg.preset)
     ts, learner = ppo.make(cfg, env, env_params)[0](jax.random.PRNGKey(0))
     actor = ppo.make_actor(ppo.make_net(cfg, env)[0], envs.role_slices(env_params.roles))
     weights = {role: t.params for role, t in ts.items()}
+    return env, env_params, learner, weights, lambda obs: actor(weights, obs)[0]
 
+
+def mate_reacts(central_policy):
+    *_, learner, _, means = pursuers_3v1(central_policy)
     obs = learner.obs
-    pushed = obs.actor["pursuer"].at[:, 0].add(1.0)
-    before, _ = actor(weights, obs)
-    after, _ = actor(weights, obs.replace(actor={**obs.actor, "pursuer": pushed}))
-    return bool(jnp.any(before[:, 1] != after[:, 1]))
+    pushed = obs.replace(
+        actor={**obs.actor, "pursuer": obs.actor["pursuer"].at[:, 0].add(1.0)},
+        world=obs.world.at[:, 0].add(1.0),
+    )
+    return bool(jnp.any(means(obs)[:, 1] != means(pushed)[:, 1]))
 
 
 def test_only_a_central_policy_reads_the_input_of_a_mate():
     assert mate_reacts("pursuer"), "the central policy did not read the input of a mate"
     assert not mate_reacts(""), "a decentralized policy read the input of a mate"
+
+
+def test_the_central_policy_has_the_size_of_its_spec():
+    *_, weights, _ = pursuers_3v1("pursuer")
+    assert sum(x.size for x in jax.tree.leaves(weights["pursuer"]["actor"]["params"])) == 152_840
+
+
+def test_a_swap_of_two_pursuers_swaps_their_central_actions():
+    env, env_params, learner, _, means = pursuers_3v1("pursuer")
+    see = jax.vmap(lambda state: env.get_obs(state, env_params))
+    state = learner.vec.env
+    swap = jnp.array([1, 0, 2, 3])
+    swapped = state.replace(drone=jax.tree.map(lambda x: x[:, swap], state.drone))
+    before, after = means(see(state)), means(see(swapped))
+
+    assert jnp.abs(before[:, 0] - before[:, 1]).max() > 1e-3, "two pursuers act the same, so a swap shows nothing"
+    assert jnp.allclose(after[:, 0], before[:, 1], atol=1e-9), "the action of pursuer 1 did not move to pursuer 0"
+    assert jnp.allclose(after[:, 1], before[:, 0], atol=1e-9), "the action of pursuer 0 did not move to pursuer 1"
+    assert jnp.allclose(after[:, 2], before[:, 2], atol=1e-9), "the third pursuer changed its action"

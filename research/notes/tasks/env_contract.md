@@ -85,3 +85,7 @@ world   (N, 18), each drone's state in the world frame
 The attention networks read `own`, `pairs` and `world`. A task without them leaves None.
 They read each other drone of the `SWARM` role as one row of the attention, and each
 other drone through a fixed slot.
+
+A central policy reads `world` and `pairs`. Its token for a drone is the drone's row of
+`world`, and the first 6 columns of the drone's row of `pairs` for each drone of another
+role.

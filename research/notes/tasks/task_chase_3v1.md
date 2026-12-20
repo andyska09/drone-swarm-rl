@@ -221,14 +221,39 @@ $$
 
 - A run can fly the three pursuers with one central policy. The evader keeps its
   decentralized policy.
+- The central policy reads one token $o_i$ for each pursuer $i$, in raw SI units:
 
-| what | value |
-|---|---|
-| input | the actor inputs of the three pursuers, joined in the order of their distance to the evader, nearest first: $3\,(44 + 3s)$ values |
-| output | the 12 action values of the three pursuers, in the order of the input. The pursuers share the 4 learned stds |
-| hidden layers | 2 × 768, three times the default width |
+| part | content | size |
+|---|---|---|
+| own state | $p_i$, $v_i$, $\operatorname{vec}(R_i)$ and $\omega_i$, as in the scene block of the critic input | 18 |
+| evader | $R_i^\top (p_e - p_i)$ and $R_i^\top (v_e - v_i)$ | 6 |
 
-- The input scale works on the actor input of each pursuer, before the join.
+- One pass of the network reads the three tokens and gives the 12 action values:
+
+| step | layer | output |
+|---|---|---|
+| 1 | embedding: one linear layer with tanh, then a LayerNorm with a learned scale and bias | 3 × 128 |
+| 2 | self-attention with one head: each token reads the three tokens | 3 × 128 |
+| 3 | residual: the output of step 1 is added | 3 × 128 |
+| 4 | MLP 2 × 256 with tanh, then one linear layer | 3 × 4 |
+
+$$
+y_i = \operatorname{LayerNorm}\big(\tanh(W_E\, o_i + b_E)\big)
+$$
+
+$$
+\alpha_{ij} = \operatorname{softmax}_j \left( \frac{(W_Q\, y_i + b_Q) \cdot (W_K\, y_j + b_K)}{\sqrt{128}} \right), \qquad y'_i = y_i + \sum_{j=1}^{3} \alpha_{ij}\, (W_V\, y_j + b_V)
+$$
+
+$$
+\bar a_i = \operatorname{MLP}(y'_i)
+$$
+
+- $W_Q$, $W_K$ and $W_V$ are linear layers of 128 → 128.
+- The embedding and the MLP use the same weights for each token. Only the self-attention
+  mixes the tokens.
+- $\bar a_i$ is the mean of the action of pursuer $i$. The pursuers share the 4 learned
+  stds.
 - The critic and the PPO update are the default. So each pursuer has its own advantage,
   PPO ratio and entropy, over its own 4 action values.
 

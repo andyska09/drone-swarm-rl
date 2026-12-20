@@ -50,15 +50,18 @@ class Actor(nn.Module):
     init_std: float = 1.0
     attention: str = None
     central: str = ""
-    team_size: int = 1
+    team: bool = False
 
     @nn.compact
     def __call__(self, *parts):
-        x = _join(parts, self.attention, self.activation)
+        if self.team:
+            x = TeamAttention(self.activation)(*parts)
+        else:
+            x = _join(parts, self.attention, self.activation)
         x = _trunk(x, self.hidden, self.activation)
-        mean = nn.Dense(self.team_size * self.num_actions, kernel_init=orthogonal(0.01), bias_init=constant(0.0))(x)
+        mean = nn.Dense(self.num_actions, kernel_init=orthogonal(0.01), bias_init=constant(0.0))(x)
         log_std = self.param("log_std", constant(math.log(self.init_std)), (self.num_actions,))
-        return mean, jnp.broadcast_to(jnp.tile(jnp.exp(log_std), self.team_size), mean.shape)
+        return mean, jnp.broadcast_to(jnp.exp(log_std), mean.shape)
 
 
 class Critic(nn.Module):
@@ -101,6 +104,20 @@ class Perceiver(nn.Module):
         )
         out = nn.LayerNorm(use_bias=False, use_scale=False)(out)
         return out.reshape(lead + (-1,))
+
+
+class TeamAttention(nn.Module):
+    activation: str = "tanh"
+    width: int = 128
+
+    @nn.compact
+    def __call__(self, tokens):
+        x = nn.LayerNorm()(_trunk(tokens, (self.width,), self.activation))
+        query = nn.Dense(self.width, name="query")(x)
+        key = nn.Dense(self.width, name="key")(x)
+        value = nn.Dense(self.width, name="value")(x)
+        scores = jnp.einsum("...id,...jd->...ij", query, key) / math.sqrt(self.width)
+        return x + jnp.einsum("...ij,...jd->...id", nn.softmax(scores), value)
 
 
 def sample(key, mean, std):
@@ -181,22 +198,18 @@ def make_net(cfg, env):
     if cfg.net not in ("mlp", "attention"):
         raise ValueError(f"net is 'mlp' or 'attention', not {cfg.net!r}")
     if cfg.net == "attention" and cfg.central_policy:
-        raise ValueError("a central policy is an mlp: set net=mlp")
+        raise ValueError("a central policy has its own network: set net=mlp")
     attention = env.SWARM if cfg.net == "attention" else None
     actor = Actor(env.NUM_ACTIONS, cfg.hidden, cfg.activation, cfg.init_std, attention, cfg.central_policy)
     return actor, Critic(cfg.hidden, cfg.activation, attention)
 
 
-def team_net(net, size):
-    return net.clone(team_size=size, hidden=tuple(size * h for h in net.hidden))
+def team_net(net):
+    return net.clone(team=True)
 
 
 def joined(x):
     return x.reshape(x.shape[:-2] + (-1,))
-
-
-def per_drone(x, size):
-    return x.reshape(x.shape[:-1] + (size, -1))
 
 
 def sides(drones, n):
@@ -206,10 +219,9 @@ def sides(drones, n):
     return rivals, np.array(mates, dtype=int).reshape(len(mine), len(mine) - 1)
 
 
-def nearest_first(obs, role, drones):
+def team_tokens(obs, role, drones):
     rivals, _ = sides(drones, obs.world.shape[-2])
-    to_rivals = jnp.linalg.norm(obs.pairs[role][..., rivals, :3], axis=-1)
-    return jnp.argsort(to_rivals.min(-1), axis=-1)
+    return jnp.concatenate([obs.world[..., drones, :], joined(obs.pairs[role][..., rivals, :6])], -1)
 
 
 def repeat_rows(x, n):
@@ -272,13 +284,7 @@ def make_actor(net, slices):
             if net.attention:
                 m, s = net.apply(actor, *attention_input(obs, role, drones, net.attention))
             elif role == net.central:
-                size = len(drones)
-                order = nearest_first(obs, role, drones)
-                blocks = jnp.take_along_axis(scaled(actor, obs.actor[role]), order[..., None], axis=-2)
-                m, s = team_net(net, size).apply(actor, joined(blocks))
-                back = jnp.argsort(order, axis=-1)
-                m = jnp.take_along_axis(per_drone(m, size), back[..., None], axis=-2)
-                s = per_drone(s, size)
+                m, s = team_net(net).apply(actor, team_tokens(obs, role, drones))
             else:
                 m, s = net.apply(actor, scaled(actor, obs.actor[role]))
             mean = mean.at[..., drones, :].set(m)
@@ -366,7 +372,7 @@ def make(cfg, env, env_params, pool_seat=None):
             own, scene = one_scene.actor[role], one_scene.critic
             critic_in = critic_input(scene, opp, own)
             if role == cfg.central_policy:
-                weights = team_net(actor_net, len(slices[role])).init(k_a, joined(own))
+                weights = team_net(actor_net).init(k_a, team_tokens(one_scene, role, slices[role]))
             else:
                 weights = actor_net.init(k_a, own)
             return {
