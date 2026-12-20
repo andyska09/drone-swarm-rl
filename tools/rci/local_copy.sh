@@ -4,7 +4,8 @@ set -euo pipefail
 if [ $# -ne 1 ]; then
     echo "usage: tools/rci/local_copy.sh <experiment name>"
     echo "Run it on the Mac. It copies runs/<name> from the cluster, with no checkpoints/,"
-    echo "and counts the runs, the latest.pkl files and the eval.json files."
+    echo "and counts the runs, the latest.pkl files and the eval.json files. The evals in a"
+    echo "score/ folder do not count."
     exit 1
 fi
 
@@ -20,4 +21,4 @@ count() {
 
 echo "runs:            $(count -mindepth 2 -maxdepth 2 -type d)"
 echo "with latest.pkl: $(count -name latest.pkl)"
-echo "eval.json files: $(count -name eval.json)"
+echo "eval.json files: $(count -name eval.json -not -path '*/score/*')"

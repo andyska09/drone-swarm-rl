@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Submit run/train.py jobs to the RCI cluster (SLURM). See rci.md.
 
-python3 tools/rci/submit.py [--seeds 0 1 2] [--dry-run] -- <train.py arguments>
+python3 tools/rci/submit.py [--seeds 0 1 2] [--score] [--dry-run] -- <train.py arguments>
+python3 tools/rci/submit.py [--dry-run] --score-only <finished pool run>
 """
 
 import argparse
@@ -20,7 +21,11 @@ def job_name(train):
     p.add_argument("--preset")
     p.add_argument("--seed", default="0")
     p.add_argument("--resume")
+    p.add_argument("--score", action="store_true")
+    p.add_argument("--score-only")
     a, _ = p.parse_known_args(train)
+    if a.score_only:
+        return f"score_{Path(a.score_only).name}"
     if a.resume:
         return f"resume_{Path(a.resume).name}"
     return f"{a.task}_{a.preset}_s{a.seed}"
@@ -60,12 +65,20 @@ def main():
     p.add_argument("--mem", default="16G")
     p.add_argument("--walltime", default="1:00:00")
     p.add_argument("--dry-run", action="store_true", dest="dry_run")
+    p.add_argument("--score", action="store_true", help="after the pool run, also run run/score.py on it")
+    p.add_argument("--score-only", metavar="RUN", help="run only run/score.py, on a finished pool run")
     a = p.parse_args(argv[:cut])
     train = argv[cut + 1 :]
-    if not train:
+    if a.score_only and train:
+        p.error("--score-only takes no train.py arguments")
+    if not a.score_only and not train:
         p.error("give the train.py arguments after --")
 
     jobs = [train + ["--seed", str(s)] for s in a.seeds] if a.seeds else [train]
+    if a.score:
+        jobs = [["--score", *job] for job in jobs]
+    if a.score_only:
+        jobs = [["--score-only", a.score_only]]
     print(f"Submitting {len(jobs)} job(s)...")
     for args in jobs:
         print(f"\n[{job_name(args)}]")

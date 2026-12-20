@@ -33,6 +33,11 @@ def own_eval(run):
     return None
 
 
+def worst_case(runs):
+    found = [json.loads(f.read_text())["W"] for f in (run / "score.json" for run in runs) if f.exists()]
+    return f"{mean(found):.3f}" if found else ""
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("sweep", type=pathlib.Path)
@@ -46,13 +51,23 @@ def main():
             score = [e[SCORE] for e in evals]
             context = [mean([e[k] for e in evals]) for k in CONTEXT]
             rows.append(
-                (mean(score), *t_interval(score), min(score), max(score), *context, config.name, len(evals), len(runs))
+                (
+                    mean(score),
+                    *t_interval(score),
+                    min(score),
+                    max(score),
+                    *context,
+                    worst_case(runs),
+                    config.name,
+                    len(evals),
+                    len(runs),
+                )
             )
 
-    print(f"| config | seeds | {SCORE} | 95 % t interval | min | max | " + " | ".join(CONTEXT) + " |")
-    print("|---" * (6 + len(CONTEXT)) + "|")
-    for score, low, high, *numbers, name, done, total in sorted(rows, reverse=True):
-        cells = [f"{score:.3f}", f"{low:.3f} to {high:.3f}", *(f"{v:.3f}" for v in numbers)]
+    print(f"| config | seeds | {SCORE} | 95 % t interval | min | max | " + " | ".join(CONTEXT) + " | W |")
+    print("|---" * (7 + len(CONTEXT)) + "|")
+    for score, low, high, *numbers, w, name, done, total in sorted(rows, reverse=True):
+        cells = [f"{score:.3f}", f"{low:.3f} to {high:.3f}", *(f"{v:.3f}" for v in numbers), w]
         print(f"| {name} | {done}/{total} | " + " | ".join(cells) + " |")
 
 

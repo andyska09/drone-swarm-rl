@@ -25,7 +25,7 @@ evaders that trained only to beat it. Higher is better. A team can be one pursue
 
 | the pursuers win | the evader wins | half a win to each side |
 |---|---|---|
-| a catch, or the evader crashes or leaves the box | the time runs out, a pursuer crashes or leaves the box, or two pursuers collide | the evader and a pursuer fail at the same step |
+| a catch, or the evader crashes or leaves the box | the time runs out, a pursuer crashes or leaves the box, or two pursuers collide: one touches the other or its net | the evader fails at the same step as a pursuer fails or collides |
 
 ## Score
 

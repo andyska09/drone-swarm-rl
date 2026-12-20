@@ -347,3 +347,28 @@ After a pool run, every pursuer side plays every evader: FRPN, the cascade and t
 pursuer pool, against paths, APF, the cascade and the evader pool. Each pair flies 1024
 episodes, as in eval. The matrix keeps four shares for each pair: `caught_e`, `crash_e`,
 `OOB_e` and `fail_pe`. Its graph shows the win rate of the pursuers in each cell.
+
+### The worst-case win rate
+
+After a pool run, on request, new evaders train against the pursuers of the last
+generation. $W$ is the win rate of these pursuers against the strongest new evader.
+
+| what | value | source |
+|---|---|---|
+| new evaders | 5, with seeds 0 to 4 | |
+| start of each | random weights | |
+| training of each | $5 \cdot 10^8$ steps | ours |
+| test | 4096 episodes against each, as in eval | ours |
+
+- The pursuers fly their mean action, and their weights stay as they are.
+- Each new evader trains against these pursuers only, in one phase, with the task and the
+  training values of the pool run.
+- $w_k$ is the win rate of the pursuers against new evader $k$ after its training, by the
+  table of the opponent mix.
+
+$$
+W = \min_{k = 1, \dots, 5} w_k
+$$
+
+- The score keeps $W$, each $w_k$ and the share of each end against each new evader.
+- The replay stays for the two new evaders with the lowest $w_k$.

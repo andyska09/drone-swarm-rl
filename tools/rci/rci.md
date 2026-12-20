@@ -2,7 +2,9 @@
 
 `submit.py` sends one `sbatch` per job, and `job.sh` runs `run/train.py` on a GPU node,
 then `run/eval.py` on that run with 4096 episodes. After a pool run it also runs
-`run/matrix.py`, which writes `matrix.csv` and `matrix.png` into the run folder.
+`run/matrix.py`, which writes `matrix.csv` and `matrix.png` into the run folder. With
+`--score` it then runs `run/score.py`, which writes `score.json` and `score/` into the
+run folder.
 Every job writes straight into `runs/` in the repo on `/mnt/personal`, so there is no
 copy-back step on the cluster.
 
@@ -152,8 +154,24 @@ Resume a pool run that ran out of time:
 python3 tools/rci/submit.py -- --resume runs/<name>
 ```
 
+A pool run, and then its worst-case win rate in the same job:
+
+```
+python3 tools/rci/submit.py --walltime 3:00:00 --score -- --task chase --preset 3v1 --set generations=13 --steps 1.4e9
+```
+
+Only the worst-case win rate of a finished pool run:
+
+```
+python3 tools/rci/submit.py --walltime 1:00:00 --score-only runs/<name>
+```
+
+The score trains five new evaders at once, for 5e8 steps each, and then plays 4096
+episodes against each of them. Set a time limit that holds this. One such training alone
+takes about 9 min with one pursuer and about 15 min with three.
+
 The job name is the start of the run folder name, for example `chase_default_s0`. A
-resume is `resume_<name>`.
+resume is `resume_<name>`, and a job with `--score-only` is `score_<name>`.
 
 ## 4. Watch
 
@@ -201,7 +219,7 @@ when it gets no argument.
 |---|---|
 | `tools/rci/local_submit.sh '<submit command>'` | Stops if a job waits in the queue. Pulls. Stops if the commit is not the pushed one. Runs the command and prints the job numbers on one line. |
 | `tools/rci/local_wait.sh <job numbers>` | Reads `sacct` every 10 minutes. Ends when every job has an end state. |
-| `tools/rci/local_copy.sh <name>` | Copies `runs/<name>` to the Mac with no `checkpoints/`. Counts the runs, the `latest.pkl` files and the `eval.json` files. |
+| `tools/rci/local_copy.sh <name>` | Copies `runs/<name>` to the Mac with no `checkpoints/`. Counts the runs, the `latest.pkl` files and the `eval.json` files. The evals in a `score/` folder do not count. |
 
 ## Traps
 
@@ -214,6 +232,9 @@ when it gets no argument.
   ran.
 - **Only a pool run resumes** (`generations` above 0). A run with `generations=0` that
   hits the time limit is lost, so give it enough `--walltime`.
+- **The score does not resume.** It keeps no checkpoints. If the time limit ends the job
+  in the score, the run, its eval and its matrix are done. Submit the run again with
+  `--score-only`. That trains all five evaders again and replaces `score/`.
 - **If `jax.devices()` shows `CpuDevice`**, first check that `jax-cuda12-plugin` is
   installed. If it is, run `ml` to list the loaded modules. Unload any `CUDA` module,
   because it can override the CUDA libraries that JAX brings.
