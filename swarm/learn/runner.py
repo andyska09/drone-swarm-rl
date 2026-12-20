@@ -96,15 +96,28 @@ def _jsonable(x):
     return x
 
 
+def spec_of(cfg, env_params):
+    return {"train": _jsonable(cfg), "env": _jsonable(env_params)}
+
+
+def write_config(path, cfg, env_params):
+    spec = {**spec_of(cfg, env_params), "git": rundir.git_state()}
+    (path / "config.json").write_text(json.dumps(spec, indent=2, sort_keys=True))
+
+
 def new_run(cfg, env_params, root="runs"):
-    spec = {"train": _jsonable(cfg), "env": _jsonable(env_params)}
-    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:6]
+    digest = hashlib.sha256(json.dumps(spec_of(cfg, env_params), sort_keys=True).encode()).hexdigest()[:6]
     stamp = time.strftime("%Y%m%d-%H%M%S")
 
     path = Path(root) / f"{cfg.task}_{cfg.preset}_s{cfg.seed}_{stamp}_{digest}"
     (path / "checkpoints").mkdir(parents=True)
-    (path / "config.json").write_text(json.dumps({**spec, "git": rundir.git_state()}, indent=2, sort_keys=True))
+    write_config(path, cfg, env_params)
     return path
+
+
+def learner_metrics(metrics, train, slices):
+    frozen = {ppo.column(role, s, slices) for role, trains in train.items() if not trains for s in LEARNER_STATS}
+    return {k: "" if k in frozen else float(v) for k, v in metrics.items()}
 
 
 def _cut(file, keep):
@@ -250,13 +263,7 @@ def _run(cfg, env, path, state, phases, use_wandb):
             row = {"update": u + 1, "steps": (u + 1) * batch, "seconds": seconds}
             if side is not None:
                 row |= {"generation": generation, "training": side}
-            frozen = {
-                ppo.column(role, s, slices)
-                for role, trains in learner.train.items()
-                if not trains
-                for s in LEARNER_STATS
-            }
-            row |= {k: "" if k in frozen else float(v) for k, v in metrics.items()}
+            row |= learner_metrics(metrics, learner.train, slices)
             rundir.append_row(path / "metrics.csv", row)
             if tracker is not None:
                 logged = {f"{side}/{k}" if side else k: v for k, v in row.items() if v != ""}
