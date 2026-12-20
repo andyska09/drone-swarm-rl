@@ -16,3 +16,14 @@ python3 tools/rci/submit.py --walltime 1:00:00 --seeds 0 1 -- \
 ```
 
 - Beside the catch and `coll_pp`, the result is `approx_kl_p` and `clipfrac_p` in the last tenth of training, and the catch in training at 1e8, 2e8 and 3e8 steps. They show if the learning rate fits the network, and how fast it learns.
+
+## Results
+
+| policy | seed | `caught_e` | `coll_pp` | `time_limit` | `time_to_catch` | `approx_kl_p`, last tenth of training | `clipfrac_p`, last tenth of training | `caught_e` in training, mean of the 1e7 steps before 1e8 / 2e8 / 3e8 steps |
+|---|---|---|---|---|---|---|---|---|
+| decentralized, `apf_3v1` of `11_ent_easy` | 0 | 0.958 | 0.042 | 0.000 | 2.555 | 0.0014 | 0.067 | 0.59 / 0.88 / 0.94 |
+| decentralized, `apf_3v1` of `11_ent_easy` | 1 | 0.949 | 0.048 | 0.000 | 2.606 | 0.0014 | 0.066 | 0.59 / 0.85 / 0.91 |
+| central MLP, `apf` of `06_central_own_advantage` | 0 | 0.860 | 0.091 | 0.032 | 4.388 | 0.0032 | 0.176 | 0.27 / 0.44 / 0.65 |
+| central MLP, `apf` of `06_central_own_advantage` | 1 | 0.932 | 0.064 | 0.000 | 3.081 | 0.0031 | 0.171 | 0.36 / 0.70 / 0.83 |
+| central attention, `attention` | 0 | 0.901 | 0.095 | 0.000 | 2.833 | 0.0017 | 0.086 | 0.28 / 0.59 / 0.78 |
+| central attention, `attention` | 1 | 0.935 | 0.064 | 0.000 | 2.643 | 0.0019 | 0.094 | 0.33 / 0.63 / 0.84 |
