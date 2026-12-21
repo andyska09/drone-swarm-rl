@@ -17,3 +17,12 @@ python3 tools/rci/submit.py --walltime 2:59:00 --score --seeds 0 1 -- \
 ```
 
 - The run repeats `steps1.4e9` of `10_central_attention_pool` with one change, `central_layernorm=false`. 
+
+## Results
+
+| policy | seed | `W` | win rate against its own last evader | `caught_e` against `paths` | `coll_pp` / `time_limit` against the strongest new evader |
+|---|---|---|---|---|---|
+| with LayerNorm, `steps1.4e9` of `10_central_attention_pool` | 0 | 0.056 | 0.475 | 0.888 | 0.341 / 0.551 |
+| with LayerNorm, `steps1.4e9` of `10_central_attention_pool` | 1 | 0.050 | 0.819 | 0.927 | 0.117 / 0.045 |
+| without LayerNorm, `no_layernorm` | 0 | 0.065 | 0.479 | 0.932 | 0.256 / 0.668 |
+| without LayerNorm, `no_layernorm` | 1 | 0.057 | 0.340 | 0.890 | 0.081 / 0.590 |
