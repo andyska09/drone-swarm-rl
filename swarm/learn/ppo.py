@@ -50,12 +50,13 @@ class Actor(nn.Module):
     init_std: float = 1.0
     attention: str = None
     central: str = ""
+    layernorm: bool = True
     team: bool = False
 
     @nn.compact
     def __call__(self, *parts):
         if self.team:
-            x = TeamAttention(self.activation)(*parts)
+            x = TeamAttention(self.activation, layernorm=self.layernorm)(*parts)
         else:
             x = _join(parts, self.attention, self.activation)
         x = _trunk(x, self.hidden, self.activation)
@@ -109,10 +110,13 @@ class Perceiver(nn.Module):
 class TeamAttention(nn.Module):
     activation: str = "tanh"
     width: int = 128
+    layernorm: bool = True
 
     @nn.compact
     def __call__(self, tokens):
-        x = nn.LayerNorm()(_trunk(tokens, (self.width,), self.activation))
+        x = _trunk(tokens, (self.width,), self.activation)
+        if self.layernorm:
+            x = nn.LayerNorm()(x)
         query = nn.Dense(self.width, name="query")(x)
         key = nn.Dense(self.width, name="key")(x)
         value = nn.Dense(self.width, name="value")(x)
@@ -200,7 +204,9 @@ def make_net(cfg, env):
     if cfg.net == "attention" and cfg.central_policy:
         raise ValueError("a central policy has its own network: set net=mlp")
     attention = env.SWARM if cfg.net == "attention" else None
-    actor = Actor(env.NUM_ACTIONS, cfg.hidden, cfg.activation, cfg.init_std, attention, cfg.central_policy)
+    actor = Actor(
+        env.NUM_ACTIONS, cfg.hidden, cfg.activation, cfg.init_std, attention, cfg.central_policy, cfg.central_layernorm
+    )
     return actor, Critic(cfg.hidden, cfg.activation, attention)
 
 

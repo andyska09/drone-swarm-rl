@@ -46,6 +46,7 @@ class TrainConfig:
 
     net: str = "mlp"
     central_policy: str = ""
+    central_layernorm: bool = True
     hidden: tuple = (256, 256)
     activation: str = "tanh"
     init_std: float = 1.0
