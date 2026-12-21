@@ -44,6 +44,12 @@
   clipping, Adam state, the adaptive lr, advantage scaling and reward scaling never
   mix two sides of a game. `cfg.generations` above 0 trains chase with pools; the
   design is in [task_chase_1v1.md](../research/notes/tasks/task_chase_1v1.md), Training.
+- `interp/` — tools to study a trained policy, with no training. `flight.py` flies the
+  saved networks of a run as eval does, and takes hooks that change one thing: the start
+  state, what a role sees, the attention weights or the action. It gives arrays back.
+  `network.py` is a plain copy of the central network, so that a flight can read and
+  replace the attention weights. `tests/test_interp.py` holds both equal to eval and to
+  the real network.
 - **Eval writes into the run it measures**, at `runs/<run>/evals/<name>/`:
   `eval.json` (summary + checkpoint + seeds + commit), `episodes.npz` (per-episode
   arrays), `trajectory.npz` (the first 8 episodes, full state + action), `header.json`
