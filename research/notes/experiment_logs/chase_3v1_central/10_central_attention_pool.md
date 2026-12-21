@@ -10,3 +10,14 @@
 - The score is in [chase 3v1](../../tasks/task_chase_3v1.md), part "The worst-case win rate": 5 new evaders train against the last pursuers, and `W` is the win rate of the pursuers against the strongest of them.
 - Two jobs run only the score, on the two runs of `steps1.4e9` of `01_pool_steps`. They give the `W` of the decentralized policy.
 - In `01_frozen_last`, the same decentralized pursuers met 3 new evaders. Their lowest win rates were 0.036 and 0.051.
+
+## Results
+
+| policy | steps | seed | `W` | win rate against its own last evader | `caught_e` against `paths` | `coll_pp` / `time_limit` against the strongest new evader |
+|---|---|---|---|---|---|---|
+| decentralized, `steps1.4e9` of `01_pool_steps` | 1.4e9 | 0 | 0.032 | 0.853 | 0.917 | 0.333 / 0.620 |
+| decentralized, `steps1.4e9` of `01_pool_steps` | 1.4e9 | 1 | 0.050 | 0.624 | 0.895 | 0.035 / 0.677 |
+| central attention | 1.4e9 | 0 | 0.056 | 0.475 | 0.888 | 0.341 / 0.551 |
+| central attention | 1.4e9 | 1 | 0.050 | 0.819 | 0.927 | 0.117 / 0.045 |
+| central attention | 2.8e9 | 0 | 0.061 | 0.655 | 0.935 | 0.045 / 0.009 |
+| central attention | 2.8e9 | 1 | 0.066 | 0.586 | 0.944 | 0.063 / 0.048 |
