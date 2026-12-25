@@ -21,4 +21,4 @@ run() {
 }
 
 run sparse 1:15:00 "0 1" 4096 128 1.4e9
-run sparse_x8 6:00:00 "0 1 2 3 4 5 6 7" 16384 256 1.12e10
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.95 run sparse_x8 4:30:00 "0 1 2 3 4 5 6 7" 16384 256 1.12e10

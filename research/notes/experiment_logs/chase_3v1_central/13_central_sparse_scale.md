@@ -9,6 +9,7 @@
 - `reward.progress=0`: a pursuer gets no reward for closing on the evader. The reward for a catch stays, and so do the costs of a contact, of a failure and of the rate command. The reward of the evader does not change.
 - `sparse` has no other change.
 - `sparse_x8` has 8 times more data in one update: 16384 environments × 256 steps for each side, in place of 4096 × 128. It has 1.12e10 steps in place of 1.4e9. So the number of updates stays the same, 95 for each side in each phase.
+- `sparse_x8` runs with `XLA_PYTHON_CLIENT_MEM_FRACTION=0.95`. With it, JAX takes 95 % of the memory of the GPU, in place of 75 %. The test `16384x256` below filled the 75 %.
 - The runs have no score. The score takes `num_envs` and `num_steps` from the run and keeps its 5e8 steps. So the new evaders of `sparse_x8` get 8 times fewer updates, and `W` comes out too high.
 
 The time limit of a job is its expected time plus one tenth, rounded up to 15 minutes.
@@ -16,7 +17,7 @@ The time limit of a job is its expected time plus one tenth, rounded up to 15 mi
 - The expected time is 1330 updates × the seconds of one update, plus 22 minutes.
 - The 22 minutes are from the base run. Training spends 12 minutes outside the updates, at the start and at the 13 phase changes. The eval and the matrix take 10 minutes.
 - `sparse`: one update takes 1.7 s in the base run. So the expected time is 60 minutes, and the limit is 1:15:00.
-- `sparse_x8`: the test `16384x256` gives the seconds of one update. Until then the batch script holds 6:00:00. That is the limit if a step is as fast as in the base run, with 13.6 s for one update.
+- `sparse_x8`: one update takes 9.58 s in the test `16384x256`. So the expected time is 234 minutes, and the limit is 4:30:00.
 - A pool run that hits the time limit resumes.
 
 ## Test runs
@@ -46,7 +47,6 @@ test_run 16384 256 3.36e8 0:30:00
 - The expected times are 9, 12 and 17 minutes, if a step is as fast as in the base run: 6 minutes for the start, 2 minutes for the eval and the matrix, and the 40 updates.
 - A job on RCI gets a whole A100 with 40 GB. JAX takes 75 % of it when it starts, so `gpumem` reads 30.8 GB for every job, whatever it needs.
 - `XLA_PYTHON_CLIENT_PREALLOCATE=false` makes JAX take memory only when it needs it. Then `gpumem` shows what the job took. It can read higher than the true need, because JAX takes memory in pieces and does not give it back.
-- If `gpumem` reads 30.8 GB again, the variable did not reach the job.
 - The 10 jobs run without the variable.
 
 After the jobs end, on `login3`:
@@ -62,9 +62,10 @@ sacct -j <job ids> -n -P -o JobID,State,Elapsed,TRESUsageInMax | grep batch
 
 | test | data of one update, against the base | out of memory | `gpumem` | seconds of one update | steps per second |
 |---|---|---|---|---|---|
-| `4096x128` | 1 | | | | |
-| `8192x256` | 4 | | | | |
-| `16384x256` | 8 | | | | |
+| `4096x128` | 1 | no | 5.2 GB | 1.67 | 6.3e5 |
+| `8192x256` | 4 | no | 18.0 GB | 5.44 | 7.7e5 |
+| `16384x256` | 8 | no | 30.8 GB | 9.58 | 8.8e5 |
 
-- If `16384x256` does not run out of memory, its seconds of one update give the time limit of `sparse_x8`, and that limit replaces 6:00:00 in the batch script.
-- If it runs out of memory, `sparse_x8` needs a smaller batch or a larger GPU. That choice is open.
+- `16384x256` fits, so `sparse_x8` keeps its batch.
+- The 30.8 GB of `16384x256` is the 75 % of the GPU again. So JAX stops there with the variable too. The test shows that the batch fits, and not how much memory is left.
+- The tests `4096x128` and `8192x256` hit their time limit in the matrix, after the training and the eval. Their numbers in the table are complete. The start and the matrix took longer than the 8 minutes that the time limits allowed for.
